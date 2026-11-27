@@ -145,3 +145,4 @@ vite.config.ts.timestamp-*
 textbooks/
 workbooks/
 z-exams/
+temp/
