@@ -706,10 +706,14 @@
       function resizeCanvas() {
         const rect = canvasWrapper.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawGeometryCanvas();
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => resizeCanvas()).observe(canvasWrapper);
       }
 
       /**
@@ -719,6 +723,15 @@
         const width = canvasWrapper.clientWidth;
         const height = canvasWrapper.clientHeight;
         if (width === 0 || height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(width * dpr);
+        const targetH = Math.round(height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
 
         ctx.clearRect(0, 0, width, height);
 
