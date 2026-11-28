@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>组内离差平方和最小 — 几何意义与动画演示</title>
+  <!-- Load Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Noto Sans SC fonts for crisp bilingual typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Custom range slider styling in Indigo/Teal (No reddish tones) */
+    input[type="range"].split-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].split-slider::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5 0%, #0d9488 100%);
+    }
+    input[type="range"].split-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -7px;
+      background-color: #ffffff;
+      border: 4px solid #312e81;
+      height: 24px;
+      width: 24px;
+      border-radius: 50%;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    input[type="range"].split-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      border-color: #0d9488;
+    }
+    input[type="range"].split-slider::-moz-range-track {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5 0%, #0d9488 100%);
+    }
+    input[type="range"].split-slider::-moz-range-thumb {
+      background-color: #ffffff;
+      border: 4px solid #312e81;
+      height: 24px;
+      width: 24px;
+      border-radius: 50%;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Subtle pulse badge for optimal solution */
+    @keyframes gentleGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); }
+    }
+    .optimal-pulse {
+      animation: gentleGlow 2.2s infinite;
+    }
+
+    body {
+      overflow-y: auto !important;
+    }
+
+    .main-wrapper {
+      max-width: 1080px !important;
+      margin: 0 auto !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Main Container -->
+  <div class="main-wrapper max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header Section -->
+    <header class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide">
+          <span>北师大版初中数学 · 数据的离散程度（聚类分组原理）</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          “组内离差平方和最小”的几何意义与互动演示
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600">
+          Minimizing Within-Group Sum of Squared Deviations (<span class="font-mono font-semibold text-indigo-700">S² = S₁² + S₂²</span>) · 10个苹果按直径分组问题
+        </p>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+        <a href="../../../index.html"
+          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+          title="返回主页">
+          <span>🏠</span>
+          <span>返回主页</span>
+        </a>
+        <button id="btnAutoPlay" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+          </svg>
+          <span id="btnAutoPlayText">自动演示全部 9 种分法</span>
+        </button>
+
+        <button id="btnJumpOptimal" type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>一键跳至最优分组 (第3种)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Interactive Split Controller Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>拖动分组线 / 选择分组方案</span>
+            <span class="text-xs font-normal text-slate-500">(Drag Divider Between Sorted Apples)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            已将 10 个苹果按直径从小到大排列：<span class="font-mono font-semibold text-slate-700">65, 69, 70, 75, 76, 76, 78, 80, 80, 81 (mm)</span>，共 9 个切分位置。
+          </p>
+        </div>
+
+        <!-- Status Badge -->
+        <div id="statusBadge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start md:self-auto">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <span id="statusText">当前：第 2 种分法 (2个 vs 8个)</span>
+        </div>
+      </div>
+
+      <!-- Slider & Direct Step Pills -->
+      <div class="pt-1 space-y-3">
+        <div class="flex items-center gap-4">
+          <span class="text-xs font-semibold text-indigo-700 whitespace-nowrap">第1组: 1个</span>
+          <input id="splitSlider" type="range" min="1" max="9" step="1" value="2"
+            aria-label="选择分组切分点 (1 到 9)"
+            class="split-slider w-full" />
+          <span class="text-xs font-semibold text-teal-700 whitespace-nowrap">第1组: 9个</span>
+        </div>
+
+        <!-- 9 Quick-Select Case Buttons -->
+        <div id="caseButtonsGrid" class="grid grid-cols-3 sm:grid-cols-9 gap-1.5 sm:gap-2">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Visualization + Live Calculation Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left 7 Cols: Geometric Squares of Deviations Canvas -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">
+              几何直观图：离差 = 线段，离差平方 = 正方形面积
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Geometric Meaning: Each Square's Area = <span class="font-mono font-semibold text-slate-700">(xᵢ − x̄)²</span>
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer select-none">
+            <input id="toggleSquares" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer" />
+            <span>显示离差正方形 (Show Squares)</span>
+          </label>
+        </div>
+
+        <!-- Responsive Canvas Container -->
+        <div id="canvasWrapper" class="relative w-full h-[360px] sm:h-[410px] rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+          <canvas id="geometryCanvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <!-- Visual Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-600 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>
+              <span>第 1 组苹果 (小个头组)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span>
+              <span>第 2 组苹果 (大个头组)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-0.5 border-t-2 border-dashed border-indigo-600 inline-block"></span>
+              <span>组平均数线 (<span class="font-mono">x̄₁, x̄₂</span>)</span>
+            </span>
+          </div>
+          <span class="text-slate-500 italic">提示：也可直接在图上点击或左右拖动分割线</span>
+        </div>
+      </section>
+
+      <!-- Right 5 Cols: Real-time Formula Breakdown & 9-Case Bar Chart -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- Real-Time Calculation Breakdown Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900">实时公式计算明细</h2>
+            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">S² = S₁² + S₂²</span>
+          </div>
+
+          <!-- Group 1 & Group 2 Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <!-- Group 1 Box -->
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-800">第 1 组 (Group 1 · <span id="g1Count">2</span>个)</span>
+                <span class="text-xs font-mono font-semibold text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">
+                  x̄₁ = <span id="g1Mean">67.00</span> mm
+                </span>
+              </div>
+              <div class="text-xs font-mono text-slate-700 break-words">
+                数据：{ <span id="g1Items" class="font-semibold text-indigo-900">65, 69</span> }
+              </div>
+              <div class="text-xs font-mono text-slate-600 pt-0.5 flex items-baseline justify-between">
+                <span>组内离差平方和 <strong class="text-indigo-900">S₁²</strong>：</span>
+                <span id="g1SSD" class="text-base font-bold text-indigo-700">8.00</span>
+              </div>
+            </div>
+
+            <!-- Group 2 Box -->
+            <div class="rounded-xl bg-teal-50/70 border border-teal-100 p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-800">第 2 组 (Group 2 · <span id="g2Count">8</span>个)</span>
+                <span class="text-xs font-mono font-semibold text-teal-700 bg-white px-2 py-0.5 rounded border border-teal-200">
+                  x̄₂ = <span id="g2Mean">77.00</span> mm
+                </span>
+              </div>
+              <div class="text-xs font-mono text-slate-700 break-words">
+                数据：{ <span id="g2Items" class="font-semibold text-teal-900">70, 75, 76, 76, 78, 80, 80, 81</span> }
+              </div>
+              <div class="text-xs font-mono text-slate-600 pt-0.5 flex items-baseline justify-between">
+                <span>组内离差平方和 <strong class="text-teal-900">S₂²</strong>：</span>
+                <span id="g2SSD" class="text-base font-bold text-teal-700">90.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Within-Group SSD Highlight Banner -->
+          <div id="totalBanner" class="rounded-xl p-4 border transition-colors duration-200 bg-amber-50/90 border-amber-200 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-600">总组内离差平方和 (正方形总面积)</div>
+              <div id="totalVerdict" class="text-xs font-medium text-amber-800 mt-0.5">
+                70 mm 苹果被误分进大个头组，导致产生较大的离差正方形！
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-mono text-slate-500"><span id="sumFormulaText">8 + 90</span></div>
+              <div id="totalSSD" class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-700">98</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Comparison Bar Chart Across All 9 Cases -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">9 种分组方案的离差平方和对比</h2>
+              <p class="text-xs text-slate-500">点击任意柱状条可直接切换分组 (Click any bar to inspect)</p>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              最小值 = 48
+            </span>
+          </div>
+
+          <!-- Bar Chart Container -->
+          <div id="barChartContainer" class="pt-6 pb-1 grid grid-cols-9 gap-1.5 sm:gap-2 items-end h-44 select-none">
+            <!-- Bars rendered dynamically via JS -->
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- NEW SECTION: Interactive Real-World Scenarios Explaining WHY Uniformity ("组内个头差不多") Matters -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold">
+            <span>从数学公式到现实应用 · Why Within-Group Uniformity Matters</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+            为什么要保证“组内个头差不多”？—— 4大现实场景互动模拟
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            在现实生产与生活中，我们往往只能用<strong>“同一个统一标准（组平均数 x̄）”</strong>去服务同一组的所有对象。组内方差越小，这个统一标准就越贴合每一个个体！
+          </p>
+        </div>
+
+        <!-- Global Mode Toggle for Scenarios: Mixed vs Uniformly Grouped -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start lg:self-auto shrink-0" role="group" aria-label="切换分组状态">
+          <button id="modeMixedBtn" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>混装/未分组 (方差大)</span>
+          </button>
+          <button id="modeGroupedBtn" type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 bg-teal-600 text-white shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-white"></span>
+            <span>科学分组后 (组内个头差不多)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Scenario Tabs -->
+      <div id="scenarioTabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <button type="button" data-scenario="packaging"
+          class="scenario-tab p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-lg">📦</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">场景 1</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">水果装箱与防压损</div>
+          <div class="text-xs text-slate-500 mt-0.5">果托模具匹配度</div>
+        </button>
+
+        <button type="button" data-scenario="pricing"
+          class="scenario-tab p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-lg">🏷️</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">场景 2</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">分等级定价与口碑</div>
+          <div class="text-xs text-slate-500 mt-0.5">特级果 vs 实惠果</div>
+        </button>
+
+        <button type="button" data-scenario="sports"
+          class="scenario-tab p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-lg">🏃</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">场景 3</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">体育训练与分层教学</div>
+          <div class="text-xs text-slate-500 mt-0.5">统一配速目标设定</div>
+        </button>
+
+        <button type="button" data-scenario="apparel"
+          class="scenario-tab p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-lg">👕</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">场景 4</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">服装 S / M / L 尺码</div>
+          <div class="text-xs text-slate-500 mt-0.5">批量生产贴合身材</div>
+        </button>
+      </div>
+
+      <!-- Interactive Stage for Selected Scenario -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 sm:p-6">
+        <!-- Visual Diagram / Animation Box (7 Cols) -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between min-h-[280px]">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <h3 id="scenarioVisualTitle" class="font-bold text-base text-slate-900">
+              📦 苹果装箱模拟：标准果托模具 vs 苹果实际直径
+            </h3>
+            <span id="scenarioBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+              组内离差平方和极小 (S² = 48)
+            </span>
+          </div>
+
+          <!-- Dynamic Visual Stage -->
+          <div id="scenarioVisualStage" class="my-auto py-4">
+            <!-- Rendered dynamically by JS -->
+          </div>
+
+          <div id="scenarioVisualCaption" class="text-xs text-slate-500 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span>模具按各组平均直径 (x̄₁ = 68mm, x̄₂ = 78mm) 定制</span>
+            <span class="font-mono font-semibold text-teal-700">损耗率：0%</span>
+          </div>
+        </div>
+
+        <!-- Explanation & Statistical Connection Box (5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700">
+              <span>统计学本质解析</span>
+            </div>
+            <h4 id="scenarioExplainHeading" class="text-lg font-bold text-slate-900 leading-snug">
+              为什么混装会压坏大果、磕伤小果？
+            </h4>
+            <p id="scenarioExplainBody" class="text-sm text-slate-600 leading-relaxed">
+              工厂生产包装盒时，不可能为每一个苹果单独开模，只能按<strong>一组苹果的平均大小（x̄）</strong>制造统一规格的果托凹槽。
+            </p>
+            <div id="scenarioCompareCard" class="rounded-xl p-4 bg-white border border-slate-200 space-y-2 text-xs sm:text-sm">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Quick Action Prompt inside Scenario -->
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <button id="scenarioToggleActionBtn" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              点击对比：看看“不分组直接混装”会发生什么？
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Physical / Intuitive Takeaway Box -->
+    <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl shadow-md p-6 sm:p-7">
+      <div class="flex flex-col md:flex-row gap-6 items-start">
+        <div class="p-3 rounded-xl bg-teal-500/20 border border-teal-400/30 text-teal-300 shrink-0">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </div>
+        <div class="space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-white">
+            核心原理总结：为什么“组内离差平方和最小”能实现科学分组？
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-200 leading-relaxed">
+            <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+              <div class="font-bold text-teal-300 mb-1">1. 保证“组内个头差不多”</div>
+              <p class="text-xs sm:text-sm text-slate-300">
+                每个正方形的面积 <span class="font-mono text-white">(xᵢ − x̄)²</span> 衡量了苹果与本组平均大小的偏离程度。总面积越小，说明每组内部的苹果越紧紧抱团在各自的平均值周围，内部差异最小（High Internal Uniformity）。
+              </p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+              <div class="font-bold text-amber-300 mb-1">2. 平方放大“跨组错配”惩罚</div>
+              <p class="text-xs sm:text-sm text-slate-300">
+                一旦把小苹果（如 70 mm）强行塞进大苹果组，它离大组均值的距离就会拉长，<strong>平方之后面积急剧膨胀</strong>（如第2种分法总面积飙升至 98）。算法为了“消灭大正方形”，会自动在天然断层（70 与 75 之间）切开。
+              </p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+              <div class="font-bold text-indigo-300 mb-1">3. 现代数据科学（聚类）的基石</div>
+              <p class="text-xs sm:text-sm text-slate-300">
+                当组内离差平方和达到最小值（第 3 种分法：<span class="font-mono text-white">{65,69,70}</span> 与 <span class="font-mono text-white">{75..81}</span>，面积仅 <strong>48</strong>）时，自然实现了“组内差距小、组间差别明显”——这正是机器学习中 <strong>K-Means 聚类算法</strong>的核心目标函数！
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * Interactive Educational Visualization:
+     * Minimizing Within-Group Sum of Squared Deviations (组内离差平方和最小)
+     * Dataset: 10 sorted apple diameters (mm) from textbook Example 3.
+     */
+    (function () {
+      // Sorted apple diameters (mm)
+      const APPLES = [65, 69, 70, 75, 76, 76, 78, 80, 80, 81];
+      const OPTIMAL_SPLIT = 3; // {65, 69, 70} vs {75, 76, 76, 78, 80, 80, 81} -> S^2 = 48
+
+      // State
+      let currentSplit = 2; // Start at Case 2 (the textbook's worked example) so user can see why Case 3 (48) beats Case 2 (98)
+      let showSquares = true;
+      let isPlaying = false;
+      let playTimer = null;
+      let isDraggingCanvas = false;
+
+      // DOM Elements
+      const splitSlider = document.getElementById('splitSlider');
+      const caseButtonsGrid = document.getElementById('caseButtonsGrid');
+      const btnAutoPlay = document.getElementById('btnAutoPlay');
+      const btnAutoPlayText = document.getElementById('btnAutoPlayText');
+      const playIcon = document.getElementById('playIcon');
+      const btnJumpOptimal = document.getElementById('btnJumpOptimal');
+      const toggleSquares = document.getElementById('toggleSquares');
+
+      // Status & Readout Elements
+      const statusBadge = document.getElementById('statusBadge');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const g1CountEl = document.getElementById('g1Count');
+      const g2CountEl = document.getElementById('g2Count');
+      const g1MeanEl = document.getElementById('g1Mean');
+      const g2MeanEl = document.getElementById('g2Mean');
+      const g1ItemsEl = document.getElementById('g1Items');
+      const g2ItemsEl = document.getElementById('g2Items');
+      const g1SSDEl = document.getElementById('g1SSD');
+      const g2SSDEl = document.getElementById('g2SSD');
+      const totalBanner = document.getElementById('totalBanner');
+      const totalVerdict = document.getElementById('totalVerdict');
+      const sumFormulaText = document.getElementById('sumFormulaText');
+      const totalSSDEl = document.getElementById('totalSSD');
+      const barChartContainer = document.getElementById('barChartContainer');
+
+      // Scenario Simulator Elements
+      const modeMixedBtn = document.getElementById('modeMixedBtn');
+      const modeGroupedBtn = document.getElementById('modeGroupedBtn');
+      const scenarioTabs = document.querySelectorAll('.scenario-tab');
+      const scenarioVisualTitle = document.getElementById('scenarioVisualTitle');
+      const scenarioBadge = document.getElementById('scenarioBadge');
+      const scenarioVisualStage = document.getElementById('scenarioVisualStage');
+      const scenarioVisualCaption = document.getElementById('scenarioVisualCaption');
+      const scenarioExplainHeading = document.getElementById('scenarioExplainHeading');
+      const scenarioExplainBody = document.getElementById('scenarioExplainBody');
+      const scenarioCompareCard = document.getElementById('scenarioCompareCard');
+      const scenarioToggleActionBtn = document.getElementById('scenarioToggleActionBtn');
+
+      let activeScenario = 'packaging';
+      let isScenarioGrouped = true;
+
+      // Canvas Elements
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const canvas = document.getElementById('geometryCanvas');
+      const ctx = canvas.getContext('2d');
+
+      /**
+       * Helper: Compute mean and sum of squared deviations for a numeric array
+       */
+      function computeStats(arr) {
+        const n = arr.length;
+        const sum = arr.reduce((acc, v) => acc + v, 0);
+        const mean = sum / n;
+        const ssd = arr.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
+        return { n, mean, ssd };
+      }
+
+      /**
+       * Precompute all 9 split cases to match textbook table accurately
+       */
+      const ALL_CASES = [];
+      for (let k = 1; k <= 9; k++) {
+        const g1 = APPLES.slice(0, k);
+        const g2 = APPLES.slice(k);
+        const s1 = computeStats(g1);
+        const s2 = computeStats(g2);
+        const total = s1.ssd + s2.ssd;
+        ALL_CASES.push({
+          caseIndex: k,
+          g1,
+          g2,
+          s1,
+          s2,
+          total
+        });
+      }
+
+      /**
+       * Format number cleanly (drop trailing .000 when integer, else up to 3 decimals matching textbook)
+       */
+      function formatNum(num, maxDecimals = 3) {
+        if (Math.abs(num - Math.round(num)) < 1e-9) {
+          return Math.round(num).toString();
+        }
+        return Number(num.toFixed(maxDecimals)).toString();
+      }
+
+      /**
+       * Build the 9 Case Selector Pills & 9 Comparison Bars once
+       */
+      function initControls() {
+        caseButtonsGrid.innerHTML = '';
+        barChartContainer.innerHTML = '';
+        const maxTotal = Math.max(...ALL_CASES.map(c => c.total)); // 218
+
+        ALL_CASES.forEach(item => {
+          // 1. Pill Button
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.case = item.caseIndex;
+          btn.className = 'case-pill px-2 py-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center justify-center';
+          btn.innerHTML = `
+            <span class="text-[11px] font-bold">第${item.caseIndex}种</span>
+            <span class="text-[10px] opacity-80 font-mono">${item.caseIndex} vs ${10 - item.caseIndex}</span>
+          `;
+          btn.addEventListener('click', () => {
+            stopAutoPlay();
+            setSplit(item.caseIndex);
+          });
+          caseButtonsGrid.appendChild(btn);
+
+          // 2. Bar Chart Column
+          const col = document.createElement('div');
+          col.dataset.case = item.caseIndex;
+          col.className = 'bar-col group flex flex-col items-center justify-end h-full cursor-pointer';
+          const heightPct = Math.max(12, Math.round((item.total / maxTotal) * 100));
+          const isOpt = item.caseIndex === OPTIMAL_SPLIT;
+
+          col.innerHTML = `
+            <div class="bar-val text-[10px] sm:text-[11px] font-mono font-bold mb-1 transition-transform group-hover:-translate-y-0.5 ${isOpt ? 'text-teal-700' : 'text-slate-600'}">
+              ${formatNum(item.total, 1)}
+            </div>
+            <div class="bar-fill w-full rounded-t-lg transition-all duration-300 relative flex items-start justify-center"
+                 style="height: ${heightPct}%;">
+              ${isOpt ? '<span class="hidden sm:inline-block -mt-5 px-1.5 py-0.5 rounded bg-teal-600 text-white text-[9px] font-bold shadow-sm whitespace-nowrap">最小</span>' : ''}
+            </div>
+            <div class="bar-label text-[11px] font-semibold mt-1.5 text-slate-600">
+              ${item.caseIndex}
+            </div>
+          `;
+          col.addEventListener('click', () => {
+            stopAutoPlay();
+            setSplit(item.caseIndex);
+          });
+          barChartContainer.appendChild(col);
+        });
+      }
+
+      /**
+       * Update UI State, Readouts, Highlights, and Canvas Drawing
+       */
+      function setSplit(k) {
+        currentSplit = Math.max(1, Math.min(9, k));
+        splitSlider.value = currentSplit;
+
+        const data = ALL_CASES[currentSplit - 1];
+        const isOptimal = currentSplit === OPTIMAL_SPLIT;
+
+        // Update Status Badge
+        if (isOptimal) {
+          statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-teal-50 text-teal-800 border border-teal-300 optimal-pulse self-start md:self-auto';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-teal-600';
+          statusText.textContent = `当前：第 3 种分法 (3个 vs 7个) ★ 最优分组`;
+        } else {
+          statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start md:self-auto';
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+          statusText.textContent = `当前：第 ${currentSplit} 种分法 (${currentSplit}个 vs ${10 - currentSplit}个)`;
+        }
+
+        // Update Formula Breakdown Cards
+        g1CountEl.textContent = data.s1.n;
+        g2CountEl.textContent = data.s2.n;
+        g1MeanEl.textContent = formatNum(data.s1.mean, 2);
+        g2MeanEl.textContent = formatNum(data.s2.mean, 2);
+        g1ItemsEl.textContent = data.g1.join(', ');
+        g2ItemsEl.textContent = data.g2.join(', ');
+        g1SSDEl.textContent = formatNum(data.s1.ssd, 3);
+        g2SSDEl.textContent = formatNum(data.s2.ssd, 3);
+
+        sumFormulaText.textContent = `${formatNum(data.s1.ssd, 2)} + ${formatNum(data.s2.ssd, 2)}`;
+        totalSSDEl.textContent = formatNum(data.total, 3);
+
+        // Update Total Verdict Banner
+        if (isOptimal) {
+          totalBanner.className = 'rounded-xl p-4 border transition-colors duration-200 bg-teal-50 border-teal-300 flex items-center justify-between gap-3';
+          totalSSDEl.className = 'text-2xl sm:text-3xl font-extrabold font-mono text-teal-700';
+          totalVerdict.className = 'text-xs font-semibold text-teal-800 mt-0.5';
+          totalVerdict.textContent = '★ 达到全局最小值 48！小苹果 {65,69,70} 与大苹果 {75..81} 各自抱团，正方形总面积最小。';
+        } else {
+          totalBanner.className = 'rounded-xl p-4 border transition-colors duration-200 bg-amber-50/90 border-amber-200 flex items-center justify-between gap-3';
+          totalSSDEl.className = 'text-2xl sm:text-3xl font-extrabold font-mono text-amber-700';
+          totalVerdict.className = 'text-xs font-medium text-amber-800 mt-0.5';
+          if (currentSplit < OPTIMAL_SPLIT) {
+            totalVerdict.textContent = `小苹果被留在了第 2 组，拉低了第 2 组均值并产生了巨大的离差正方形（面积 ${formatNum(data.total, 2)} > 48）。`;
+          } else {
+            totalVerdict.textContent = `大苹果（≥75mm）被强行混入第 1 组，导致第 1 组内部差异剧增（面积 ${formatNum(data.total, 2)} > 48）。`;
+          }
+        }
+
+        // Update Case Pills styling
+        document.querySelectorAll('.case-pill').forEach(btn => {
+          const idx = Number(btn.dataset.case);
+          if (idx === currentSplit) {
+            btn.className = idx === OPTIMAL_SPLIT
+              ? 'case-pill px-2 py-2 rounded-xl border-2 border-teal-600 bg-teal-600 text-white text-center shadow-sm transition cursor-pointer flex flex-col items-center justify-center'
+              : 'case-pill px-2 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-center shadow-sm transition cursor-pointer flex flex-col items-center justify-center';
+          } else if (idx === OPTIMAL_SPLIT) {
+            btn.className = 'case-pill px-2 py-2 rounded-xl border border-teal-300 bg-teal-50/70 text-teal-800 hover:bg-teal-100 text-center transition cursor-pointer flex flex-col items-center justify-center';
+          } else {
+            btn.className = 'case-pill px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-center transition cursor-pointer flex flex-col items-center justify-center';
+          }
+        });
+
+        // Update Bar Chart styling
+        document.querySelectorAll('.bar-col').forEach(col => {
+          const idx = Number(col.dataset.case);
+          const fill = col.querySelector('.bar-fill');
+          const label = col.querySelector('.bar-label');
+          const val = col.querySelector('.bar-val');
+
+          if (idx === currentSplit) {
+            fill.className = idx === OPTIMAL_SPLIT
+              ? 'bar-fill w-full rounded-t-lg transition-all duration-300 relative flex items-start justify-center bg-teal-600 ring-2 ring-teal-300'
+              : 'bar-fill w-full rounded-t-lg transition-all duration-300 relative flex items-start justify-center bg-indigo-600 ring-2 ring-indigo-300';
+            label.className = 'bar-label text-[11px] font-extrabold mt-1.5 text-slate-900';
+            val.className = 'bar-val text-[10px] sm:text-[11px] font-mono font-extrabold mb-1 text-slate-900 scale-105';
+          } else if (idx === OPTIMAL_SPLIT) {
+            fill.className = 'bar-fill w-full rounded-t-lg transition-all duration-300 relative flex items-start justify-center bg-teal-500/80 hover:bg-teal-500';
+            label.className = 'bar-label text-[11px] font-bold mt-1.5 text-teal-700';
+            val.className = 'bar-val text-[10px] sm:text-[11px] font-mono font-bold mb-1 text-teal-700';
+          } else {
+            fill.className = 'bar-fill w-full rounded-t-lg transition-all duration-300 relative flex items-start justify-center bg-slate-300 hover:bg-slate-400';
+            label.className = 'bar-label text-[11px] font-medium mt-1.5 text-slate-500';
+            val.className = 'bar-val text-[10px] sm:text-[11px] font-mono font-semibold mb-1 text-slate-500';
+          }
+        });
+
+        drawGeometryCanvas();
+      }
+
+      /**
+       * Resize Canvas cleanly for High-DPI displays
+       */
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawGeometryCanvas();
+      }
+
+      /**
+       * Render the 2D Geometric Plot of Apples, Group Mean Lines, Deviations, and Squares
+       */
+      function drawGeometryCanvas() {
+        const width = canvasWrapper.clientWidth;
+        const height = canvasWrapper.clientHeight;
+        if (width === 0 || height === 0) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Layout margins
+        const padLeft = 48;
+        const padRight = 26;
+        const padTop = 34;
+        const padBottom = 44;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        // Y-axis range: 63 mm to 83 mm (span = 20 mm)
+        const minY = 63;
+        const maxY = 83;
+        const ySpan = maxY - minY;
+        const pxPerMm = plotH / ySpan;
+
+        const toY = (val) => padTop + (maxY - val) * pxPerMm;
+        const stepX = plotW / 10;
+        const toX = (idx) => padLeft + stepX * (idx + 0.5);
+
+        const data = ALL_CASES[currentSplit - 1];
+        const dividerX = padLeft + stepX * currentSplit;
+
+        // 1. Subtle Shaded Group Backgrounds
+        // Group 1 Region (Indigo tint)
+        ctx.fillStyle = 'rgba(79, 70, 229, 0.045)';
+        ctx.fillRect(padLeft, padTop, dividerX - padLeft, plotH);
+
+        // Group 2 Region (Teal tint)
+        ctx.fillStyle = 'rgba(13, 148, 136, 0.045)';
+        ctx.fillRect(dividerX, padTop, padLeft + plotW - dividerX, plotH);
+
+        // 2. Horizontal Grid Lines & Y-axis Ticks
+        ctx.font = '500 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let yVal = 65; yVal <= 82; yVal += 5) {
+          const yPos = toY(yVal);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, yPos);
+          ctx.lineTo(padLeft + plotW, yPos);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(`${yVal}`, padLeft - 8, yPos);
+        }
+
+        // Y-axis title
+        ctx.save();
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 11px "Noto Sans SC", Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('直径 (mm)', 10, 16);
+        ctx.restore();
+
+        // 3. Draw Group Mean Horizontal Dashed Lines
+        const yMean1 = toY(data.s1.mean);
+        const yMean2 = toY(data.s2.mean);
+
+        // Group 1 Mean Line
+        ctx.save();
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft + 4, yMean1);
+        ctx.lineTo(dividerX - 4, yMean1);
+        ctx.stroke();
+        ctx.restore();
+
+        // Group 1 Mean Pill Label
+        drawPillLabel(
+          ctx,
+          `x̄₁ = ${formatNum(data.s1.mean, 1)}`,
+          padLeft + 8,
+          yMean1 - 12,
+          '#4f46e5',
+          '#ffffff'
+        );
+
+        // Group 2 Mean Line
+        ctx.save();
+        ctx.strokeStyle = '#0d9488';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(dividerX + 4, yMean2);
+        ctx.lineTo(padLeft + plotW - 4, yMean2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Group 2 Mean Pill Label
+        drawPillLabel(
+          ctx,
+          `x̄₂ = ${formatNum(data.s2.mean, 1)}`,
+          padLeft + plotW - 76,
+          yMean2 - 12,
+          '#0d9488',
+          '#ffffff'
+        );
+
+        // 4. Draw Geometric Squares & Vertical Deviation Segments for Each Apple
+        APPLES.forEach((val, idx) => {
+          const isGroup1 = idx < currentSplit;
+          const groupMean = isGroup1 ? data.s1.mean : data.s2.mean;
+          const cx = toX(idx);
+          const cy = toY(val);
+          const my = toY(groupMean);
+
+          const diffPx = Math.abs(cy - my); // Side length in pixels proportional to |x_i - mean|
+          const topY = Math.min(cy, my);
+
+          // Draw translucent square whose side length = |x_i - mean|
+          if (showSquares && diffPx > 1.5) {
+            // Place square to the right of the vertical deviation line (or left if near right edge)
+            const sqX = (idx === 9) ? cx - diffPx : cx;
+            ctx.fillStyle = isGroup1 ? 'rgba(79, 70, 229, 0.18)' : 'rgba(13, 148, 136, 0.18)';
+            ctx.strokeStyle = isGroup1 ? 'rgba(79, 70, 229, 0.55)' : 'rgba(13, 148, 136, 0.55)';
+            ctx.lineWidth = 1.25;
+            ctx.fillRect(sqX, topY, diffPx, diffPx);
+            ctx.strokeRect(sqX, topY, diffPx, diffPx);
+
+            // Show squared value inside large enough squares
+            const sqVal = Math.pow(val - groupMean, 2);
+            if (diffPx >= 26) {
+              ctx.fillStyle = isGroup1 ? '#312e81' : '#115e59';
+              ctx.font = '700 10px Inter, monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(formatNum(sqVal, 1), sqX + diffPx / 2, topY + diffPx / 2);
+            }
+          }
+
+          // Vertical Deviation Line (x_i - mean)
+          ctx.strokeStyle = isGroup1 ? '#4338ca' : '#0f766e';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, my);
+          ctx.stroke();
+        });
+
+        // 5. Draw Interactive Vertical Split Divider Line
+        ctx.save();
+        ctx.strokeStyle = currentSplit === OPTIMAL_SPLIT ? '#059669' : '#d97706';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(dividerX, padTop - 6);
+        ctx.lineTo(dividerX, padTop + plotH + 8);
+        ctx.stroke();
+        ctx.restore();
+
+        // Divider Handle Badge at Top
+        const handleColor = currentSplit === OPTIMAL_SPLIT ? '#059669' : '#d97706';
+        drawPillLabel(
+          ctx,
+          `切分点 #${currentSplit}`,
+          dividerX - 31,
+          padTop - 24,
+          handleColor,
+          '#ffffff'
+        );
+
+        // 6. Draw Apple Data Points & Value Labels on Top Layer
+        APPLES.forEach((val, idx) => {
+          const isGroup1 = idx < currentSplit;
+          const cx = toX(idx);
+          const cy = toY(val);
+
+          // Outer glow ring
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
+          ctx.fillStyle = isGroup1 ? 'rgba(79, 70, 229, 0.2)' : 'rgba(13, 148, 136, 0.2)';
+          ctx.fill();
+
+          // Apple circle
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = isGroup1 ? '#4f46e5' : '#0d9488';
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Diameter value label above/below point
+          const groupMean = isGroup1 ? data.s1.mean : data.s2.mean;
+          const labelOffsetY = val >= groupMean ? -14 : 15;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${val}`, cx, cy + labelOffsetY);
+
+          // X-axis index label (#1 to #10)
+          ctx.fillStyle = isGroup1 ? '#4338ca' : '#0f766e';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillText(`#${idx + 1}`, cx, padTop + plotH + 20);
+        });
+
+        // Bottom X-axis line
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, padTop + plotH);
+        ctx.lineTo(padLeft + plotW, padTop + plotH);
+        ctx.stroke();
+      }
+
+      /**
+       * Helper: Draw crisp rounded pill tag on Canvas
+       */
+      function drawPillLabel(context, text, x, y, bgColor, textColor) {
+        context.save();
+        context.font = '700 10.5px "Noto Sans SC", Inter, sans-serif';
+        const metrics = context.measureText(text);
+        const padX = 7;
+        const w = metrics.width + padX * 2;
+        const h = 19;
+        const r = 6;
+
+        // Clamp inside canvas horizontal bounds
+        const maxW = canvasWrapper.clientWidth;
+        const clampedX = Math.max(4, Math.min(maxW - w - 4, x));
+        const clampedY = Math.max(4, y);
+
+        context.fillStyle = bgColor;
+        context.beginPath();
+        context.roundRect(clampedX, clampedY, w, h, r);
+        context.fill();
+
+        context.fillStyle = textColor;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(text, clampedX + w / 2, clampedY + h / 2 + 0.5);
+        context.restore();
+      }
+
+      /**
+       * Auto-Play Animation sweeping through Cases 1 -> 9 -> Optimal Case 3
+       */
+      function startAutoPlay() {
+        if (isPlaying) {
+          stopAutoPlay();
+          return;
+        }
+        isPlaying = true;
+        btnAutoPlay.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+        btnAutoPlay.classList.add('bg-amber-600', 'hover:bg-amber-700');
+        btnAutoPlayText.textContent = '暂停演示 (Pause)';
+        playIcon.innerHTML = '<path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />';
+
+        let step = 1;
+        setSplit(step);
+
+        playTimer = setInterval(() => {
+          step++;
+          if (step <= 9) {
+            setSplit(step);
+          } else {
+            // Land on the Optimal Split (Case 3) at the end of the sweep
+            setSplit(OPTIMAL_SPLIT);
+            stopAutoPlay();
+          }
+        }, 1100);
+      }
+
+      function stopAutoPlay() {
+        isPlaying = false;
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+        }
+        btnAutoPlay.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+        btnAutoPlay.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+        btnAutoPlayText.textContent = '自动演示全部 9 种分法';
+        playIcon.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />';
+      }
+
+      /**
+       * Interactive Pointer Dragging directly on the Canvas
+       */
+      function updateSplitFromPointer(clientX) {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const padLeft = 48;
+        const padRight = 26;
+        const plotW = rect.width - padLeft - padRight;
+        const relX = clientX - rect.left - padLeft;
+        const rawSplit = Math.round((relX / plotW) * 10);
+        const clamped = Math.max(1, Math.min(9, rawSplit));
+        if (clamped !== currentSplit) {
+          setSplit(clamped);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        stopAutoPlay();
+        isDraggingCanvas = true;
+        canvas.setPointerCapture(e.pointerId);
+        updateSplitFromPointer(e.clientX);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDraggingCanvas) return;
+        updateSplitFromPointer(e.clientX);
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        isDraggingCanvas = false;
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      // Control Listeners
+      splitSlider.addEventListener('input', (e) => {
+        stopAutoPlay();
+        setSplit(Number(e.target.value));
+      });
+
+      btnAutoPlay.addEventListener('click', startAutoPlay);
+
+      btnJumpOptimal.addEventListener('click', () => {
+        stopAutoPlay();
+        setSplit(OPTIMAL_SPLIT);
+      });
+
+      toggleSquares.addEventListener('change', (e) => {
+        showSquares = e.target.checked;
+        drawGeometryCanvas();
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      /**
+       * Real-World Scenarios Interactive Renderer
+       * Connects statistical within-group variance to 4 everyday applications
+       */
+      function renderScenario() {
+        // Update Mode Buttons
+        if (isScenarioGrouped) {
+          modeGroupedBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 bg-teal-600 text-white shadow-sm';
+          modeGroupedBtn.querySelector('span').className = 'w-2 h-2 rounded-full bg-white';
+          modeMixedBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+          modeMixedBtn.querySelector('span').className = 'w-2 h-2 rounded-full bg-rose-500';
+          scenarioToggleActionBtn.textContent = '切换对比：看看“不分组 / 混在一起”会发生什么？';
+          scenarioToggleActionBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer';
+        } else {
+          modeMixedBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 bg-rose-600 text-white shadow-sm';
+          modeMixedBtn.querySelector('span').className = 'w-2 h-2 rounded-full bg-white';
+          modeGroupedBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+          modeGroupedBtn.querySelector('span').className = 'w-2 h-2 rounded-full bg-teal-500';
+          scenarioToggleActionBtn.textContent = '立即按“组内离差平方和最小”科学分组！';
+          scenarioToggleActionBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer';
+        }
+
+        // Update Tab Highlight
+        scenarioTabs.forEach(tab => {
+          const key = tab.dataset.scenario;
+          const badge = tab.querySelector('span:last-child');
+          if (key === activeScenario) {
+            tab.className = 'scenario-tab p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition cursor-pointer shadow-xs';
+            badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-600 text-white';
+          } else {
+            tab.className = 'scenario-tab p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-left transition cursor-pointer';
+            badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700';
+          }
+        });
+
+        // Render Scenario-Specific Visual & Explanation
+        if (activeScenario === 'packaging') {
+          scenarioVisualTitle.textContent = '📦 苹果装箱与防压损：模具凹槽 vs 苹果实际直径';
+          if (isScenarioGrouped) {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200';
+            scenarioBadge.textContent = '分组后：组内离差平方和 = 48（严丝合缝）';
+            scenarioVisualStage.innerHTML = `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-xl border-2 border-indigo-200 bg-indigo-50/50 p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between text-xs font-bold text-indigo-900">
+                    <span>小果包装盒 (模具凹槽 68mm)</span>
+                    <span class="font-mono bg-white px-2 py-0.5 rounded border border-indigo-200">x̄₁ = 68</span>
+                  </div>
+                  <div class="flex items-end justify-around h-24 bg-white rounded-lg border border-indigo-100 p-2 relative">
+                    ${[65, 69, 70].map(d => {
+                      const px = Math.round((d - 50) * 1.65);
+                      return `
+                        <div class="flex flex-col items-center">
+                          <div class="w-12 h-12 rounded-xl border-2 border-dashed border-indigo-300 flex items-center justify-center bg-indigo-50/40">
+                            <div style="width:${px}px;height:${px}px" class="rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shadow-xs transition-all duration-300">${d}</div>
+                          </div>
+                          <span class="text-[10px] font-semibold text-teal-700 mt-1">✓ 贴合</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="rounded-xl border-2 border-teal-200 bg-teal-50/50 p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between text-xs font-bold text-teal-900">
+                    <span>大果包装盒 (模具凹槽 78mm)</span>
+                    <span class="font-mono bg-white px-2 py-0.5 rounded border border-teal-200">x̄₂ = 78</span>
+                  </div>
+                  <div class="flex items-end justify-around h-24 bg-white rounded-lg border border-teal-100 p-2">
+                    ${[75, 76, 78, 80, 81].map(d => {
+                      const px = Math.round((d - 50) * 1.55);
+                      return `
+                        <div class="flex flex-col items-center">
+                          <div class="w-12 h-12 rounded-xl border-2 border-dashed border-teal-300 flex items-center justify-center bg-teal-50/40">
+                            <div style="width:${px}px;height:${px}px" class="rounded-full bg-teal-600 text-white text-[10px] font-bold flex items-center justify-center shadow-xs transition-all duration-300">${d}</div>
+                          </div>
+                          <span class="text-[10px] font-semibold text-teal-700 mt-1">✓ 稳固</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>按组均值定制两种果托，每颗果与凹槽误差 ≤ 3mm</span>
+              <span class="font-mono font-bold text-teal-700">运输压损率：≈ 0%</span>
+            `;
+          } else {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+            scenarioBadge.textContent = '未分组混装：整体离差平方和 = 248（严重不匹配）';
+            scenarioVisualStage.innerHTML = `
+              <div class="rounded-xl border-2 border-rose-200 bg-rose-50/40 p-4 space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-bold text-rose-900">
+                  <span>统一平均模具箱 (所有凹槽均为总均值 x̄ = 75mm)</span>
+                  <span class="font-mono bg-white px-2 py-0.5 rounded border border-rose-200">x̄ = 75 mm</span>
+                </div>
+                <div class="grid grid-cols-5 gap-2 bg-white rounded-lg border border-rose-100 p-3">
+                  ${[
+                    { d: 65, status: '⚠ 太小晃动磕伤', color: 'bg-amber-500' },
+                    { d: 69, status: '⚠ 缝隙过大', color: 'bg-amber-500' },
+                    { d: 75, status: '✓ 刚好合适', color: 'bg-teal-600' },
+                    { d: 80, status: '✕ 挤破果皮', color: 'bg-rose-600' },
+                    { d: 81, status: '✕ 箱盖压烂', color: 'bg-rose-600' }
+                  ].map(item => {
+                    const px = Math.round((item.d - 50) * 1.55);
+                    return `
+                      <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center relative">
+                          <div style="width:${px}px;height:${px}px" class="rounded-full ${item.color} text-white text-[10px] font-bold flex items-center justify-center shadow-xs">${item.d}</div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-center mt-1.5 leading-tight ${item.d === 75 ? 'text-teal-700' : 'text-rose-700'}">${item.status}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>模具只能按总均值 75mm 制造，65mm 晃动、81mm 爆框</span>
+              <span class="font-mono font-bold text-rose-700">运输压损率：高达 40%</span>
+            `;
+          }
+
+          scenarioExplainHeading.textContent = '工业包装法则：模具按“组均值 x̄”制造，方差越小越安全';
+          scenarioExplainBody.textContent = '流水线不可能为每颗苹果单独定制包装盒，只能用各组的平均直径 x̄ 作为模具标准。当“组内离差平方和最小”时，组内每个苹果与模具的尺寸差都被控制在最小范围内。';
+          scenarioCompareCard.innerHTML = `
+            <div class="flex items-start gap-2 text-rose-700">
+              <span class="font-bold shrink-0">混装痛点：</span>
+              <span>大小混在一起导致方差极大（248），小果在箱子里滚动撞伤，大果超出箱高被盖子压烂。</span>
+            </div>
+            <div class="flex items-start gap-2 text-teal-700 pt-1 border-t border-slate-100">
+              <span class="font-bold shrink-0">分组收益：</span>
+              <span>分为 68mm 组与 78mm 组后，每颗果都紧贴果托内壁，物流损耗几乎降为零。</span>
+            </div>
+          `;
+        } else if (activeScenario === 'pricing') {
+          scenarioVisualTitle.textContent = '🏷️ 商业分级定价与消费口碑：混卖 vs 按大小分级销售';
+          if (isScenarioGrouped) {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200';
+            scenarioBadge.textContent = '分级定价：品质透明，总销售额提升 +26%';
+            scenarioVisualStage.innerHTML = `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-xs font-bold">实惠家庭装 (3颗)</span>
+                    <span class="font-mono font-bold text-indigo-800 text-sm">¥ 4.0 / 颗</span>
+                  </div>
+                  <p class="text-xs text-slate-600">规格统一：<span class="font-mono font-semibold">65, 69, 70 mm</span>（个头匀称）</p>
+                  <div class="bg-white rounded-lg p-2.5 border border-indigo-100 text-xs text-teal-700 font-medium">
+                    😊 顾客评价：“虽然个头小巧，但每一颗都很均匀，性价比高！”
+                  </div>
+                  <div class="text-right font-mono text-xs font-bold text-indigo-900">小计：3 × 4 = ¥12.0</div>
+                </div>
+
+                <div class="rounded-xl border-2 border-teal-200 bg-teal-50/40 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-xs font-bold">特级礼盒装 (7颗)</span>
+                    <span class="font-mono font-bold text-teal-800 text-sm">¥ 7.0 / 颗</span>
+                  </div>
+                  <p class="text-xs text-slate-600">规格统一：<span class="font-mono font-semibold">75 ~ 81 mm</span>（颗颗饱满）</p>
+                  <div class="bg-white rounded-lg p-2.5 border border-teal-100 text-xs text-teal-700 font-medium">
+                    😊 顾客评价：“送礼体面，打开整箱大小几乎一模一样！”
+                  </div>
+                  <div class="text-right font-mono text-xs font-bold text-teal-900">小计：7 × 7 = ¥49.0（总计 ¥61.0）</div>
+                </div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>组内个头差不多，消除“挑挑拣拣”和消费落差</span>
+              <span class="font-mono font-bold text-teal-700">10颗总价值：¥61.0</span>
+            `;
+          } else {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+            scenarioBadge.textContent = '混装通货：只能按低价统货处理，差评率高';
+            scenarioVisualStage.innerHTML = `
+              <div class="rounded-xl border-2 border-rose-200 bg-rose-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded bg-rose-600 text-white text-xs font-bold">大小混装通货袋 (全部 10 颗)</span>
+                  <span class="font-mono font-bold text-rose-800 text-sm">只能卖 ¥ 4.8 / 颗</span>
+                </div>
+                <p class="text-xs text-slate-600">里面既有 <span class="font-mono font-bold text-rose-700">81mm</span> 大果，又掺杂 <span class="font-mono font-bold text-rose-700">65mm</span> 小果，差距高达 16mm！</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="bg-white rounded-lg p-2.5 border border-rose-100 text-xs text-rose-700">
+                    😠 <strong>线下挑拣损耗：</strong>顾客把 80mm 大果挑走，剩下 65mm 小果无人问津烂在筐里。
+                  </div>
+                  <div class="bg-white rounded-lg p-2.5 border border-rose-100 text-xs text-rose-700">
+                    😠 <strong>线上差评退货：</strong>宣传图放 81mm 大果，顾客收到 65mm 小果，直接投诉“货不对板”。
+                  </div>
+                </div>
+                <div class="text-right font-mono text-xs font-bold text-rose-900">10颗总销售额：10 × 4.8 = ¥48.0（少赚 ¥13.0）</div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>组内方差过大导致品质参差不齐，好果被小果拉低售价</span>
+              <span class="font-mono font-bold text-rose-700">10颗总价值：仅 ¥48.0</span>
+            `;
+          }
+
+          scenarioExplainHeading.textContent = '经济学“柠檬市场”效应：方差大拉低整体定价';
+          scenarioExplainBody.textContent = '当一袋商品里大小悬殊（组内方差大）时，买家出于规避风险的心理，只会按里面“偏小的果子”出价；只有把个头相近的果子归为一组，才能实现优质优价、各得其所。';
+          scenarioCompareCard.innerHTML = `
+            <div class="flex items-start gap-2 text-rose-700">
+              <span class="font-bold shrink-0">不分组后果：</span>
+              <span>大果被小果“拖后腿”，整批只能按统货低价（¥48）出售，且引发挑拣与差评。</span>
+            </div>
+            <div class="flex items-start gap-2 text-teal-700 pt-1 border-t border-slate-100">
+              <span class="font-bold shrink-0">分组收益：</span>
+              <span>大小果分离后各组高度整齐，礼盒装与实惠装精准匹配不同客群，总产值提升至 ¥61。</span>
+            </div>
+          `;
+        } else if (activeScenario === 'sports') {
+          scenarioVisualTitle.textContent = '🏃 体育耐力训练 / 分层教学：如何设定全组统一配速？';
+          if (isScenarioGrouped) {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200';
+            scenarioBadge.textContent = '分层分组：每位同学都处于“最佳提升区”';
+            scenarioVisualStage.innerHTML = `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between text-xs font-bold text-indigo-900">
+                    <span>基础夯实组 (3人)</span>
+                    <span class="font-mono bg-white px-2 py-0.5 rounded border border-indigo-200">组目标配速 x̄₁</span>
+                  </div>
+                  <p class="text-xs text-slate-600">原本成绩相近，教练设定统一配速目标，三人互相领跑、节奏一致：</p>
+                  <div class="space-y-1.5 pt-1">
+                    <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded border border-indigo-100">
+                      <span>同学 A / B / C</span>
+                      <span class="text-teal-700 font-bold">✓ 咬牙能跟上，耐力稳步提升</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border-2 border-teal-200 bg-teal-50/40 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between text-xs font-bold text-teal-900">
+                    <span>冲刺拔高组 (7人)</span>
+                    <span class="font-mono bg-white px-2 py-0.5 rounded border border-teal-200">组目标配速 x̄₂</span>
+                  </div>
+                  <p class="text-xs text-slate-600">体能水平接近，采用高强度间歇配速，形成良性竞争氛围：</p>
+                  <div class="space-y-1.5 pt-1">
+                    <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded border border-teal-100">
+                      <span>同学 D ~ J</span>
+                      <span class="text-teal-700 font-bold">✓ 强度刚刚好，突破个人纪录</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>组内水平差距小，统一教学进度（组均值）人人适用</span>
+              <span class="font-mono font-bold text-teal-700">有效训练率：100%</span>
+            `;
+          } else {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+            scenarioBadge.textContent = '一刀切大混班：强的吃不饱，弱的跟不上';
+            scenarioVisualStage.innerHTML = `
+              <div class="rounded-xl border-2 border-rose-200 bg-rose-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between text-xs font-bold text-rose-900">
+                  <span>全班 10 人“一刀切”统一配速 (按全班平均水平 x̄ 吹哨)</span>
+                  <span class="font-mono bg-white px-2 py-0.5 rounded border border-rose-200">单一标准 x̄</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div class="bg-white p-3 rounded-lg border border-rose-200 space-y-1">
+                    <div class="font-bold text-rose-700">基础弱的 3 人</div>
+                    <p class="text-slate-600">远低于平均配速，开跑 200 米就掉队喘不过气，产生挫败感。</p>
+                  </div>
+                  <div class="bg-white p-3 rounded-lg border border-teal-200 space-y-1">
+                    <div class="font-bold text-teal-700">中间水平的 2 人</div>
+                    <p class="text-slate-600">刚好卡在平均值附近，训练节奏比较合适。</p>
+                  </div>
+                  <div class="bg-white p-3 rounded-lg border border-amber-200 space-y-1">
+                    <div class="font-bold text-amber-700">体能强的 5 人</div>
+                    <p class="text-slate-600">远高于平均配速，跟着大部队慢跑根本达不到锻炼心肺的效果。</p>
+                  </div>
+                </div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>组内方差过大时，平均值无法代表任何一端的真实需求</span>
+              <span class="font-mono font-bold text-rose-700">有效训练率：仅 30%</span>
+            `;
+          }
+
+          scenarioExplainHeading.textContent = '因材施教的统计学原理：缩小“组内离差”';
+          scenarioExplainBody.textContent = '无论是体育教练定配速，还是老师备课定难度，一个班级/小组通常只能围绕一个核心基准（组平均数 x̄）展开。只有组内成员基础相近（离差平方和最小），教学基准才不会偏离学生太远。';
+          scenarioCompareCard.innerHTML = `
+            <div class="flex items-start gap-2 text-rose-700">
+              <span class="font-bold shrink-0">混班弊端：</span>
+              <span>水平跨度太大，折中的平均难度让优等生觉得太浅、基础薄弱生觉得听天书。</span>
+            </div>
+            <div class="flex items-start gap-2 text-teal-700 pt-1 border-t border-slate-100">
+              <span class="font-bold shrink-0">分组收益：</span>
+              <span>按“组内离差平方和最小”分层后，每组都能匹配最适合自己的“跳一跳够得着”的目标。</span>
+            </div>
+          `;
+        } else if (activeScenario === 'apparel') {
+          scenarioVisualTitle.textContent = '👕 服装工厂尺码设计：为什么成衣要分 M 码和 L 码？';
+          if (isScenarioGrouped) {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200';
+            scenarioBadge.textContent = '分 M / L 两码：批量生产也能穿出“量身定制感”';
+            scenarioVisualStage.innerHTML = `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded bg-indigo-600 text-white text-xs font-bold">M 码 (胸围版型 68cm)</span>
+                    <span class="text-xs font-mono text-indigo-800 font-bold">覆盖 3 位偏瘦顾客</span>
+                  </div>
+                  <p class="text-xs text-slate-600">顾客身材：<span class="font-mono font-semibold">65, 69, 70 cm</span>，最大误差仅 3cm！</p>
+                  <div class="bg-white rounded-lg p-2.5 border border-indigo-100 text-xs text-teal-700 font-semibold">
+                    ✓ 穿着效果：肩线贴合、利落合身，退货率极低！
+                  </div>
+                </div>
+
+                <div class="rounded-xl border-2 border-teal-200 bg-teal-50/40 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded bg-teal-600 text-white text-xs font-bold">L 码 (胸围版型 78cm)</span>
+                    <span class="text-xs font-mono text-teal-800 font-bold">覆盖 7 位标准/壮实顾客</span>
+                  </div>
+                  <p class="text-xs text-slate-600">顾客身材：<span class="font-mono font-semibold">75 ~ 81 cm</span>，最大误差仅 3cm！</p>
+                  <div class="bg-white rounded-lg p-2.5 border border-teal-100 text-xs text-teal-700 font-semibold">
+                    ✓ 穿着效果：活动自如、不紧绷也不松垮！
+                  </div>
+                </div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>只需开 2 套工业版型，就能让 10 个人都穿得合身</span>
+              <span class="font-mono font-bold text-teal-700">尺码合身率：100%</span>
+            `;
+          } else {
+            scenarioBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+            scenarioBadge.textContent = '全员均码 (One-Size 75cm)：一半人穿不了';
+            scenarioVisualStage.innerHTML = `
+              <div class="rounded-xl border-2 border-rose-200 bg-rose-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between text-xs font-bold text-rose-900">
+                  <span>工厂偷懒只做“均码 (按总平均尺寸 75cm 裁剪)”</span>
+                  <span class="font-mono bg-white px-2 py-0.5 rounded border border-rose-200">均码 = 75</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div class="bg-white p-3 rounded-lg border border-rose-200">
+                    <div class="font-bold text-rose-700 mb-1">偏瘦顾客 (65 ~ 70)</div>
+                    <p class="text-slate-600">衣服大了整整一圈，穿起来像“偷穿大人衣服”，松垮没型。</p>
+                  </div>
+                  <div class="bg-white p-3 rounded-lg border border-rose-200">
+                    <div class="font-bold text-rose-700 mb-1">壮实顾客 (80 ~ 81)</div>
+                    <p class="text-slate-600">衣服小了 6cm，扣子扣不上、抬手就勒紧，直接退货。</p>
+                  </div>
+                </div>
+              </div>
+            `;
+            scenarioVisualCaption.innerHTML = `
+              <span>不分组的“均码”看似省事，实则造成大量不合身退货</span>
+              <span class="font-mono font-bold text-rose-700">尺码合身率：仅 40%</span>
+            `;
+          }
+
+          scenarioExplainHeading.textContent = '现代制造业密码：用“聚类分组”平衡成本与个性化';
+          scenarioExplainBody.textContent = '一对一量体裁衣成本太高，全员一个“均码”又谁都穿不好。通过“组内离差平方和最小”把人群分成 S/M/L 若干组，每组内部身材差不多，就能用极少的版型满足绝大多数人的合身需求！';
+          scenarioCompareCard.innerHTML = `
+            <div class="flex items-start gap-2 text-rose-700">
+              <span class="font-bold shrink-0">不分组 (均码)：</span>
+              <span>组内方差高达 248，偏瘦者嫌大、偏壮者嫌小，退货率居高不下。</span>
+            </div>
+            <div class="flex items-start gap-2 text-teal-700 pt-1 border-t border-slate-100">
+              <span class="font-bold shrink-0">分 M / L 两码：</span>
+              <span>离差平方和骤降至 48，每个人与对应尺码标准版型的差距不超过 3 个单位。</span>
+            </div>
+          `;
+        }
+      }
+
+      // Scenario Event Listeners
+      modeMixedBtn.addEventListener('click', () => {
+        isScenarioGrouped = false;
+        renderScenario();
+      });
+
+      modeGroupedBtn.addEventListener('click', () => {
+        isScenarioGrouped = true;
+        renderScenario();
+      });
+
+      scenarioToggleActionBtn.addEventListener('click', () => {
+        isScenarioGrouped = !isScenarioGrouped;
+        renderScenario();
+      });
+
+      scenarioTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeScenario = tab.dataset.scenario;
+          renderScenario();
+        });
+      });
+
+      // Initialize on Load
+      window.addEventListener('load', () => {
+        initControls();
+        setSplit(2);
+        resizeCanvas();
+        renderScenario();
+      });
+    })();
+  </script>
+</body>
+</html>

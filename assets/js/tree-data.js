@@ -394,6 +394,33 @@ const COURSE_TREE_DATA = [
             ]
           }
         ]
+      },
+      {
+        "type": "folder",
+        "id": "node-m8a",
+        "name": "m8a",
+        "open": false,
+        "children": [
+          {
+            "type": "folder",
+            "id": "node-m8a-ch6",
+            "name": "m8a-ch6",
+            "open": false,
+            "children": [
+              {
+                "type": "file",
+                "dataTitle": "组内离差平方和最小 - 几何意义与动画演示 - 八年级上册数学",
+                "href": "math/m8a/m8a-ch6/m8a-ch6-within-group-sse.html",
+                "name": "m8a-ch6-within-group-sse.html",
+                "title": "组内离差平方和最小 — 几何意义与动画演示",
+                "badge": {
+                  "text": "Core",
+                  "class": "badge-core"
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
   },
