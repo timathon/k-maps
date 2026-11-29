@@ -449,6 +449,17 @@ const COURSE_TREE_DATA = [
           },
           {
             "type": "file",
+            "dataTitle": "探究凸透镜成像的规律 - 八年级上册物理",
+            "href": "physics/p8a/p8a-optics-convex-imaging.html",
+            "name": "p8a-optics-convex-imaging.html",
+            "title": "探究凸透镜成像的规律 (图 5.3-1 互动实验)",
+            "badge": {
+              "text": "Core",
+              "class": "badge-core"
+            }
+          },
+          {
+            "type": "file",
             "dataTitle": "自行车尾灯反光原理交互式模拟器 - 八年级上册物理",
             "href": "physics/p8a/p8a-optics-taillight.html",
             "name": "p8a-optics-taillight.html",

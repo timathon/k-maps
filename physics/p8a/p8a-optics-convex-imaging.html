@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>探究凸透镜成像的规律 — 互动实验演示</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-y: auto !important;
+    }
+    .main-wrapper {
+      max-width: 1080px !important;
+      margin: 0 auto !important;
+    }
+    input[type="range"].optics-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].optics-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7 0%, #6366f1 100%);
+    }
+    input[type="range"].optics-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #ffffff;
+      border: 3.5px solid #0369a1;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <div class="main-wrapper px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold tracking-wide">
+          <span>人教版八年级上册物理 · 第五章 第3节 (图 5.3-1)</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          探究凸透镜成像的规律
+        </h1>
+        <p class="text-sm text-slate-600">
+          把物体放在距凸透镜较远的地方，然后逐渐移近，观察物距 <span class="font-mono font-semibold text-sky-700">u</span> 与像的虚实、大小、正倒及像距 <span class="font-mono font-semibold text-indigo-700">v</span> 的关系。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <a href="../../index.html"
+          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+          title="返回主页">
+          <span>🏠</span>
+          <span>返回主页</span>
+        </a>
+        <button id="btnAutoPlay" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          <span id="playText">▶ 由远及近演示</span>
+        </button>
+        <button id="btnReset" type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          <span>↺ 重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optical Bench Canvas Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">光具座动态光路图</h2>
+          <p class="text-xs text-slate-500">拖动图中的<span class="text-rose-600 font-semibold">物体</span>或下方滑块改变物距 <span class="font-mono">u</span>；开启“自动对焦光屏”可自动定位清晰实像</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer select-none">
+            <input id="toggleRays" type="checkbox" checked class="rounded text-sky-600 w-4 h-4 cursor-pointer" />
+            <span>显示三条特殊光线</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer select-none">
+            <input id="toggleAutoScreen" type="checkbox" checked class="rounded text-sky-600 w-4 h-4 cursor-pointer" />
+            <span>自动对焦光屏</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="canvasWrapper" class="relative w-full h-[340px] sm:h-[380px] rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+        <canvas id="opticsCanvas" class="block w-full h-full cursor-ew-resize"></canvas>
+      </div>
+
+      <!-- Sliders -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-700">物距 <span class="font-mono text-rose-600">u</span> (物体到凸透镜距离)</span>
+            <span id="uDisplay" class="font-mono font-bold text-rose-600">25.0 cm (2.5f)</span>
+          </div>
+          <input id="uSlider" type="range" min="3" max="36" step="0.2" value="25" class="optics-slider w-full" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+            <span>近 (0.3f)</span>
+            <span>f = 10cm</span>
+            <span>2f = 20cm</span>
+            <span>远 (3.6f)</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-700">焦距 <span class="font-mono text-sky-700">f</span></span>
+            <span id="fDisplay" class="font-mono font-bold text-sky-700">10.0 cm</span>
+          </div>
+          <input id="fSlider" type="range" min="8" max="14" step="1" value="10" class="optics-slider w-full" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+            <span>8 cm</span>
+            <span>10 cm (标准)</span>
+            <span>14 cm</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Analysis & Quick Jump -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">当前成像规律分析</h2>
+          <span id="zoneBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">u &gt; 2f</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+            <div class="text-xs text-slate-500">像的虚实</div>
+            <div id="propType" class="font-bold text-slate-900 mt-0.5">实像</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+            <div class="text-xs text-slate-500">像的正倒</div>
+            <div id="propOrient" class="font-bold text-slate-900 mt-0.5">倒立</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+            <div class="text-xs text-slate-500">像的大小</div>
+            <div id="propSize" class="font-bold text-slate-900 mt-0.5">缩小</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+            <div class="text-xs text-slate-500">像距 v</div>
+            <div id="vDisplay" class="font-mono font-bold text-indigo-700 mt-0.5">16.7 cm</div>
+          </div>
+        </div>
+
+        <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3.5 text-sm text-sky-900">
+          <span class="font-semibold">生活应用：</span>
+          <span id="propApp">照相机、摄像机</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-slate-500">快速切换典型物距：</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-u-mult="2.6" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-semibold transition cursor-pointer">u &gt; 2f</button>
+            <button type="button" data-u-mult="2.0" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-semibold transition cursor-pointer">u = 2f</button>
+            <button type="button" data-u-mult="1.5" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-semibold transition cursor-pointer">f &lt; u &lt; 2f</button>
+            <button type="button" data-u-mult="1.0" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-semibold transition cursor-pointer">u = f (不成像)</button>
+            <button type="button" data-u-mult="0.6" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-semibold transition cursor-pointer">u &lt; f</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experiment Data Table -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">实验数据记录表</h2>
+            <p class="text-xs text-slate-500">点击“记录当前数据”对比不同物距下的成像情况</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnRecord" type="button"
+              class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
+              + 记录当前数据
+            </button>
+            <button id="btnClearTable" type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
+              清空
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5 font-semibold">物距 u (cm)</th>
+                <th class="px-3 py-2.5 font-semibold">像距 v (cm)</th>
+                <th class="px-3 py-2.5 font-semibold">虚实</th>
+                <th class="px-3 py-2.5 font-semibold">大小</th>
+                <th class="px-3 py-2.5 font-semibold">正倒</th>
+                <th class="px-3 py-2.5 font-semibold">应用</th>
+              </tr>
+            </thead>
+            <tbody id="recordBody" class="divide-y divide-slate-100 text-slate-700">
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const canvas = document.getElementById('opticsCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const uSlider = document.getElementById('uSlider');
+      const fSlider = document.getElementById('fSlider');
+      const toggleRays = document.getElementById('toggleRays');
+      const toggleAutoScreen = document.getElementById('toggleAutoScreen');
+      const btnAutoPlay = document.getElementById('btnAutoPlay');
+      const playText = document.getElementById('playText');
+      const btnReset = document.getElementById('btnReset');
+      const btnRecord = document.getElementById('btnRecord');
+      const btnClearTable = document.getElementById('btnClearTable');
+      const recordBody = document.getElementById('recordBody');
+
+      let u = 25;
+      let f = 10;
+      let screenDist = 16.7;
+      let autoPlayId = null;
+      let isDraggingObj = false;
+
+      function analyzeImaging(uVal, fVal) {
+        const eps = 0.25;
+        if (Math.abs(uVal - fVal) < eps) {
+          return {
+            zone: 'u = f',
+            type: '不成像',
+            orient: '—',
+            size: '平行光',
+            v: Infinity,
+            mag: Infinity,
+            app: '探照灯 / 平行光源'
+          };
+        }
+        const v = (uVal * fVal) / (uVal - fVal);
+        const mag = Math.abs(v / uVal);
+        if (uVal > 2 * fVal + eps) {
+          return { zone: 'u > 2f', type: '实像', orient: '倒立', size: '缩小', v, mag, app: '照相机、摄像机' };
+        }
+        if (Math.abs(uVal - 2 * fVal) <= eps) {
+          return { zone: 'u = 2f', type: '实像', orient: '倒立', size: '等大', v, mag, app: '测焦距 (u = v = 2f)' };
+        }
+        if (uVal > fVal) {
+          return { zone: 'f < u < 2f', type: '实像', orient: '倒立', size: '放大', v, mag, app: '投影仪、幻灯机' };
+        }
+        return { zone: 'u < f', type: '虚像', orient: '正立', size: '放大', v, mag, app: '放大镜' };
+      }
+
+      function updateUI() {
+        const info = analyzeImaging(u, f);
+        if (toggleAutoScreen.checked && info.v > 0 && isFinite(info.v)) {
+          screenDist = Math.min(42, info.v);
+        }
+
+        document.getElementById('uDisplay').textContent = `${u.toFixed(1)} cm (${(u / f).toFixed(2)}f)`;
+        document.getElementById('fDisplay').textContent = `${f.toFixed(1)} cm`;
+        document.getElementById('zoneBadge').textContent = info.zone;
+        document.getElementById('propType').textContent = info.type;
+        document.getElementById('propOrient').textContent = info.orient;
+        document.getElementById('propSize').textContent = info.size;
+        document.getElementById('vDisplay').textContent = isFinite(info.v)
+          ? `${Math.abs(info.v).toFixed(1)} cm ${info.v < 0 ? '(同侧)' : ''}`
+          : '∞ (不成像)';
+        document.getElementById('propApp').textContent = info.app;
+
+        drawOptics();
+      }
+
+      function drawArrow(x, yBase, yTip, color, dashed = false, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 4;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, yBase);
+        ctx.lineTo(x, yTip);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        const dir = yTip < yBase ? -1 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, yTip);
+        ctx.lineTo(x - 6, yTip - dir * 10);
+        ctx.lineTo(x + 6, yTip - dir * 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawOptics() {
+        const width = canvasWrapper.clientWidth;
+        const height = canvasWrapper.clientHeight;
+        if (width === 0 || height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(width * dpr);
+        const targetH = Math.round(height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width * 0.48;
+        const cy = height * 0.54;
+        const pxPerCm = Math.min(width / 78, 12.5);
+        const objH = 56;
+
+        // Principal axis
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(16, cy);
+        ctx.lineTo(width - 16, cy);
+        ctx.stroke();
+
+        // Focal points F, 2F
+        const pts = [
+          { x: cx - 2 * f * pxPerCm, label: '2F' },
+          { x: cx - f * pxPerCm, label: 'F' },
+          { x: cx + f * pxPerCm, label: "F'" },
+          { x: cx + 2 * f * pxPerCm, label: "2F'" }
+        ];
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        pts.forEach(p => {
+          if (p.x > 14 && p.x < width - 14) {
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.arc(p.x, cy, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#475569';
+            ctx.fillText(p.label, p.x, cy + 18);
+          }
+        });
+
+        // Convex Lens
+        const lensH = Math.min(height * 0.72, 230);
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 9, lensH / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0369a1';
+        ctx.font = '600 12px "Noto Sans SC", sans-serif';
+        ctx.fillText('凸透镜 (O)', cx, cy + lensH / 2 + 18);
+        ctx.restore();
+
+        // Object
+        const objX = cx - u * pxPerCm;
+        const objTipY = cy - objH;
+        drawArrow(objX, cy, objTipY, '#e11d48', false, 1);
+        ctx.fillStyle = '#be123c';
+        ctx.font = '600 12px "Noto Sans SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('物体', objX, cy + 34);
+
+        const info = analyzeImaging(u, f);
+
+        // Screen (光屏)
+        const scrX = cx + screenDist * pxPerCm;
+        if (scrX < width - 16) {
+          ctx.strokeStyle = '#0ea5e9';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(scrX, cy - lensH * 0.45);
+          ctx.lineTo(scrX, cy + lensH * 0.45);
+          ctx.stroke();
+          ctx.fillStyle = '#0284c7';
+          ctx.fillText('光屏', scrX, cy + lensH * 0.45 + 18);
+        }
+
+        // Image
+        if (isFinite(info.v)) {
+          const imgX = cx + info.v * pxPerCm;
+          const imgH = objH * (info.v / u); // positive v -> inverted (downward)
+          const imgTipY = cy + imgH;
+          const isVirtual = info.v < 0;
+          if (imgX > 10 && imgX < width - 10) {
+            drawArrow(imgX, cy, imgTipY, isVirtual ? '#8b5cf6' : '#4f46e5', isVirtual, isVirtual ? 0.8 : 1);
+            ctx.fillStyle = isVirtual ? '#6d28d9' : '#4338ca';
+            ctx.fillText(isVirtual ? '虚像' : '实像', imgX, isVirtual ? imgTipY - 10 : cy - 10);
+          }
+
+          // Special Rays
+          if (toggleRays.checked) {
+            ctx.save();
+            ctx.lineWidth = 1.6;
+
+            // Ray 1: Parallel to axis -> through F'
+            ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(objX, objTipY);
+            ctx.lineTo(cx, objTipY);
+            const fRightX = cx + f * pxPerCm;
+            const slope1 = (cy - objTipY) / (fRightX - cx);
+            const endX1 = width - 10;
+            ctx.lineTo(endX1, objTipY + slope1 * (endX1 - cx));
+            ctx.stroke();
+
+            if (isVirtual) {
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(cx, objTipY);
+              ctx.lineTo(imgX, imgTipY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            // Ray 2: Through optical center O
+            ctx.strokeStyle = '#10b981';
+            ctx.beginPath();
+            ctx.moveTo(objX, objTipY);
+            const slope2 = (cy - objTipY) / (cx - objX);
+            ctx.lineTo(endX1, cy + slope2 * (endX1 - cx));
+            ctx.stroke();
+
+            if (isVirtual) {
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(objX, objTipY);
+              ctx.lineTo(imgX, imgTipY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            ctx.restore();
+          }
+        } else if (toggleRays.checked) {
+          // Parallel refracted rays when u = f (no intersection -> no image)
+          ctx.save();
+          ctx.lineWidth = 1.6;
+          const endX1 = width - 10;
+          const fRightX = cx + f * pxPerCm;
+
+          // Ray 1: Parallel to axis -> through F'
+          ctx.strokeStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.moveTo(objX, objTipY);
+          ctx.lineTo(cx, objTipY);
+          const slope1 = (cy - objTipY) / (fRightX - cx);
+          ctx.lineTo(endX1, objTipY + slope1 * (endX1 - cx));
+          ctx.stroke();
+
+          // Ray 2: Through optical center O (parallel to refracted Ray 1)
+          ctx.strokeStyle = '#10b981';
+          ctx.beginPath();
+          ctx.moveTo(objX, objTipY);
+          const slope2 = (cy - objTipY) / (cx - objX);
+          ctx.lineTo(endX1, cy + slope2 * (endX1 - cx));
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+
+      // Pointer drag on canvas for object
+      canvas.addEventListener('pointerdown', (e) => {
+        isDraggingObj = true;
+        canvas.setPointerCapture(e.pointerId);
+        updateObjectFromPointer(e);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (isDraggingObj) updateObjectFromPointer(e);
+      });
+      canvas.addEventListener('pointerup', () => { isDraggingObj = false; });
+
+      function updateObjectFromPointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const cx = rect.width * 0.48;
+        const pxPerCm = Math.min(rect.width / 78, 12.5);
+        const newU = Math.max(3, Math.min(36, (cx - x) / pxPerCm));
+        u = Math.round(newU * 5) / 5;
+        uSlider.value = u;
+        updateUI();
+      }
+
+      uSlider.addEventListener('input', () => {
+        u = parseFloat(uSlider.value);
+        updateUI();
+      });
+
+      fSlider.addEventListener('input', () => {
+        f = parseFloat(fSlider.value);
+        updateUI();
+      });
+
+      toggleRays.addEventListener('change', drawOptics);
+      toggleAutoScreen.addEventListener('change', updateUI);
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          const mult = parseFloat(btn.dataset.uMult);
+          u = Math.max(3, Math.min(36, Math.round(f * mult * 5) / 5));
+          uSlider.value = u;
+          updateUI();
+        });
+      });
+
+      function stopAutoPlay() {
+        if (autoPlayId) {
+          cancelAnimationFrame(autoPlayId);
+          autoPlayId = null;
+          playText.textContent = '▶ 由远及近演示';
+        }
+      }
+
+      btnAutoPlay.addEventListener('click', () => {
+        if (autoPlayId) {
+          stopAutoPlay();
+          return;
+        }
+        u = 34;
+        playText.textContent = '⏸ 暂停演示';
+        const step = () => {
+          u -= 0.08;
+          if (u <= 4) {
+            u = 4;
+            uSlider.value = u;
+            updateUI();
+            stopAutoPlay();
+            return;
+          }
+          uSlider.value = u;
+          updateUI();
+          autoPlayId = requestAnimationFrame(step);
+        };
+        autoPlayId = requestAnimationFrame(step);
+      });
+
+      btnReset.addEventListener('click', () => {
+        stopAutoPlay();
+        u = 25;
+        f = 10;
+        uSlider.value = u;
+        fSlider.value = f;
+        updateUI();
+      });
+
+      btnRecord.addEventListener('click', () => {
+        const info = analyzeImaging(u, f);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-mono font-semibold text-rose-600">${u.toFixed(1)}</td>
+          <td class="px-3 py-2 font-mono text-indigo-700">${isFinite(info.v) ? Math.abs(info.v).toFixed(1) : '∞'}</td>
+          <td class="px-3 py-2">${info.type}</td>
+          <td class="px-3 py-2">${info.size}</td>
+          <td class="px-3 py-2">${info.orient}</td>
+          <td class="px-3 py-2 text-slate-600">${info.app}</td>
+        `;
+        recordBody.appendChild(tr);
+      });
+
+      btnClearTable.addEventListener('click', () => {
+        recordBody.innerHTML = '';
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => drawOptics()).observe(canvasWrapper);
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
