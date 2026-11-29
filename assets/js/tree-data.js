@@ -460,6 +460,17 @@ const COURSE_TREE_DATA = [
           },
           {
             "type": "file",
+            "dataTitle": "望远镜成像原理与视角放大演示 - 八年级上册物理",
+            "href": "physics/p8a/p8a-optics-telescope.html",
+            "name": "p8a-optics-telescope.html",
+            "title": "望远镜成像原理与视角放大演示",
+            "badge": {
+              "text": "Core",
+              "class": "badge-core"
+            }
+          },
+          {
+            "type": "file",
             "dataTitle": "自行车尾灯反光原理交互式模拟器 - 八年级上册物理",
             "href": "physics/p8a/p8a-optics-taillight.html",
             "name": "p8a-optics-taillight.html",

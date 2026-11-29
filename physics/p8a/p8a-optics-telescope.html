@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>望远镜成像原理 — 分步光路与视角放大演示</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-y: auto !important;
+    }
+    .main-wrapper {
+      max-width: 1080px !important;
+      margin: 0 auto !important;
+    }
+    input[type="range"].tele-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].tele-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7 0%, #6366f1 100%);
+    }
+    input[type="range"].tele-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #ffffff;
+      border: 3.5px solid #312e81;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <div class="main-wrapper px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide">
+          <span>八年级上册物理 · 第五章 透镜及其应用</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          望远镜成像原理：为什么“缩小”的实像看起来却“变大”了？
+        </h1>
+        <p class="text-sm text-slate-600">
+          核心奥秘在于<span class="font-semibold text-indigo-700">增大视角 (β &gt; α)</span>：物镜将远处物体拉近成实像，目镜再将其放大成虚像。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <a href="../../index.html"
+          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+          title="返回主页">
+          <span>🏠</span>
+          <span>返回主页</span>
+        </a>
+        <button id="btnReset" type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition cursor-pointer">
+          <span>↺ 重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optical Path Canvas + Stepper -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <!-- Step-by-Step Guided Mode -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="stepButtons">
+          <button type="button" data-step="1" class="step-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-sky-50">1. 平行光入射 (α)</button>
+          <button type="button" data-step="2" class="step-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-sky-50">2. 物镜成实像</button>
+          <button type="button" data-step="3" class="step-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-sky-50">3. 目镜成虚像</button>
+          <button type="button" data-step="4" class="step-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-sky-50">4. 视角对比 (β &gt; α)</button>
+          <button type="button" data-step="5" class="step-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-indigo-600 text-white">全部显示</button>
+        </div>
+        <div class="text-xs font-mono text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-auto" id="angleReadout">
+          α = 4.0° → β = 12.0° (3.0×)
+        </div>
+      </div>
+
+      <!-- Step Explanation Banner -->
+      <div id="stepBanner" class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-sky-900">
+        完整光路：远处平行光经物镜会聚成<span class="font-semibold">倒立、缩小的实像</span>，再经目镜成<span class="font-semibold">正立、放大的虚像</span>，人眼视角从 <span class="font-mono font-bold">α</span> 增大到 <span class="font-mono font-bold">β</span>。
+      </div>
+
+      <!-- Canvas -->
+      <div id="canvasWrapper" class="relative w-full h-[350px] sm:h-[400px] rounded-xl border border-slate-200 bg-slate-900 overflow-hidden">
+        <canvas id="teleCanvas" class="block w-full h-full"></canvas>
+      </div>
+
+      <!-- Sliders -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-700">物镜焦距 <span class="font-mono text-sky-700">f₁</span></span>
+            <span id="fObjVal" class="font-mono font-bold text-sky-700">15 cm</span>
+          </div>
+          <input id="fObjSlider" type="range" min="10" max="26" step="1" value="15" class="tele-slider w-full" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+            <span>10 cm</span><span>18 cm</span><span>26 cm</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-700">目镜焦距 <span class="font-mono text-indigo-700">f₂</span></span>
+            <span id="fEyeVal" class="font-mono font-bold text-indigo-700">5 cm</span>
+          </div>
+          <input id="fEyeSlider" type="range" min="3" max="9" step="0.5" value="5" class="tele-slider w-full" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+            <span>3 cm</span><span>6 cm</span><span>9 cm</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-700">物镜直径 <span class="font-mono text-amber-600">D</span> (进光量)</span>
+            <span id="diamVal" class="font-mono font-bold text-amber-600">5 cm</span>
+          </div>
+          <input id="diamSlider" type="range" min="2" max="8" step="0.5" value="5" class="tele-slider w-full" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+            <span>2 cm (暗)</span><span>5 cm</span><span>8 cm (亮)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="text-xs font-semibold text-slate-500">快速体验典型组合：</span>
+        <button type="button" data-f1="10" data-f2="5" data-d="3" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-semibold transition cursor-pointer">低倍·小口径 (2× · 较暗)</button>
+        <button type="button" data-f1="15" data-f2="5" data-d="5" class="preset-btn px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition cursor-pointer">适中·大口径 (3× · 明亮推荐)</button>
+        <button type="button" data-f1="24" data-f2="4" data-d="4" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 text-xs font-semibold transition cursor-pointer">高倍·视野窄 (6× · 难瞄准)</button>
+      </div>
+    </section>
+
+    <!-- Bottom Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900">人眼观察效果对比</h2>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg cursor-pointer select-none">
+              <input id="togglePrism" type="checkbox" class="rounded text-indigo-600 w-3.5 h-3.5 cursor-pointer" />
+              <span>加装正像棱镜</span>
+            </label>
+            <span id="magBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 font-mono">放大倍率 M = 3.0×</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-2 text-center">
+            <div class="h-36 rounded-xl bg-slate-900 border border-slate-200 flex items-center justify-center relative overflow-hidden">
+              <div class="text-center select-none">
+                <div class="text-2xl leading-none">🌲</div>
+                <div class="text-[10px] text-slate-400 mt-1">视角 α · 正立</div>
+              </div>
+            </div>
+            <div class="text-xs font-semibold text-slate-600">肉眼直接观察</div>
+          </div>
+
+          <div class="space-y-2 text-center">
+            <div class="h-36 rounded-xl bg-slate-900 border-2 border-indigo-400 flex items-center justify-center relative overflow-hidden">
+              <div id="teleTarget" class="transition-transform duration-150 select-none" style="transform: rotate(180deg) scale(2.55);">
+                <div class="text-2xl leading-none">🌲</div>
+              </div>
+              <div class="absolute bottom-1.5 inset-x-0 text-[10px] text-slate-300 font-mono" id="brightLabel">亮度: 较亮 (D=5cm)</div>
+            </div>
+            <div id="teleViewLabel" class="text-xs font-semibold text-indigo-700">通过望远镜观察 (视角 β · 倒立)</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+        <h2 class="text-lg font-bold text-slate-900">核心物理规律</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3">
+            <div class="font-bold text-sky-900">1. 物镜（照相机原理）</div>
+            <p class="text-xs text-sky-800 mt-1">远处物体在 <span class="font-mono">u &gt; 2f₁</span>，成<span class="font-semibold">倒立、缩小的实像</span>（在 <span class="font-mono">F₁</span> 附近），把物体“拉近”到眼前。</p>
+          </div>
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
+            <div class="font-bold text-indigo-900">2. 目镜（放大镜原理）</div>
+            <p class="text-xs text-indigo-800 mt-1">实像落在目镜 <span class="font-mono">u &lt; f₂</span> 内，成<span class="font-semibold">正立、放大的虚像</span>，大幅增大视角 <span class="font-mono">β</span>。</p>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+          <div><span class="font-semibold text-slate-900">• 视角放大倍率：</span><span class="font-mono font-bold text-indigo-700">M = β / α = f₁ / f₂</span></div>
+          <div><span class="font-semibold text-slate-900">• 聚光能力：</span>物镜直径 <span class="font-mono font-bold text-amber-600">D</span> 越大，通过的光线越多，像越明亮。</div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const canvas = document.getElementById('teleCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const fObjSlider = document.getElementById('fObjSlider');
+      const fEyeSlider = document.getElementById('fEyeSlider');
+      const diamSlider = document.getElementById('diamSlider');
+      const togglePrism = document.getElementById('togglePrism');
+      const btnReset = document.getElementById('btnReset');
+      const stepBanner = document.getElementById('stepBanner');
+
+      let fObj = 15;
+      let fEye = 5;
+      let diam = 5;
+      let currentStep = 5; // 1..4 or 5 (all)
+
+      const stepDescriptions = {
+        1: '第一步：远处物体发出近似平行光，以很小的视角 <span class="font-mono font-bold">α</span> 射向物镜；物镜直径 <span class="font-mono font-bold">D</span> 越大，接收的光线越多。',
+        2: '第二步：物镜（相当于照相机）将平行光会聚在焦点 <span class="font-mono font-bold">F₁</span> 处，成<span class="font-semibold">倒立、缩小的实像</span>。',
+        3: '第三步：实像位于目镜一倍焦距 <span class="font-mono font-bold">F₂</span> 以内，目镜（相当于放大镜）将其成<span class="font-semibold">正立、放大的虚像</span>。',
+        4: '第四步：对比人眼视角——通过望远镜后，光线进入人眼的视角 <span class="font-mono font-bold">β</span> 远大于直接观察的视角 <span class="font-mono font-bold">α</span>！',
+        5: '完整光路：远处平行光经物镜会聚成<span class="font-semibold">倒立、缩小的实像</span>，再经目镜成<span class="font-semibold">正立、放大的虚像</span>，人眼视角从 <span class="font-mono font-bold">α</span> 增大到 <span class="font-mono font-bold">β</span>。'
+      };
+
+      function updateUI() {
+        const mag = fObj / fEye;
+        const alphaDeg = 4.0;
+        const betaDeg = alphaDeg * mag;
+
+        document.getElementById('fObjVal').textContent = `${fObj} cm`;
+        document.getElementById('fEyeVal').textContent = `${fEye} cm`;
+        document.getElementById('diamVal').textContent = `${diam} cm`;
+        document.getElementById('magBadge').textContent = `放大倍率 M = ${mag.toFixed(1)}×`;
+        document.getElementById('angleReadout').textContent = `α = ${alphaDeg.toFixed(1)}° → β = ${betaDeg.toFixed(1)}° (${mag.toFixed(1)}×)`;
+
+        const clampedScale = Math.min(4.2, Math.max(1.2, mag * 0.85));
+        const hasPrism = togglePrism.checked;
+        const teleTarget = document.getElementById('teleTarget');
+        teleTarget.style.transform = `rotate(${hasPrism ? 0 : 180}deg) scale(${clampedScale.toFixed(2)})`;
+        teleTarget.style.opacity = Math.min(1, 0.35 + (diam / 8) * 0.65).toFixed(2);
+        const brightText = diam >= 6 ? '很亮' : diam >= 4.5 ? '较亮' : '较暗';
+        document.getElementById('brightLabel').textContent = `亮度: ${brightText} (D=${diam}cm)`;
+        document.getElementById('teleViewLabel').textContent = hasPrism
+          ? '通过望远镜观察 (视角 β · 正立，含正像棱镜)'
+          : '通过望远镜观察 (视角 β · 倒立)';
+
+        stepBanner.innerHTML = stepDescriptions[currentStep];
+        drawTelescope();
+      }
+
+      function drawAngleArc(cx, cy, radius, startAngle, endAngle, color, label) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle, startAngle > endAngle);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAngle, endAngle, startAngle > endAngle);
+        ctx.stroke();
+
+        const mid = (startAngle + endAngle) / 2;
+        ctx.font = '700 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx + Math.cos(mid) * (radius + 14), cy + Math.sin(mid) * (radius + 14));
+        ctx.restore();
+      }
+
+      function drawTelescope() {
+        const width = canvasWrapper.clientWidth;
+        const height = canvasWrapper.clientHeight;
+        if (width === 0 || height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(width * dpr);
+        const targetH = Math.round(height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cy = height * 0.50;
+        const pxPerCm = Math.min(width / 44, 15.5);
+        const objX = width * 0.28;
+        const focusX = objX + fObj * pxPerCm;
+        const u2 = fEye * 0.78; // place eyepiece slightly inside f2 so virtual image forms on-screen
+        const eyeX = focusX + u2 * pxPerCm;
+        const eyeFocusX = eyeX - fEye * pxPerCm;
+
+        // Principal axis
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(16, cy);
+        ctx.lineTo(width - 16, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Objective lens
+        const objH = Math.min(height * 0.72, 42 + diam * 20);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(objX, cy, 8, objH / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '600 12px "Noto Sans SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`物镜 O₁ (f₁=${fObj}cm)`, objX, cy + objH / 2 + 18);
+
+        // Eyepiece lens
+        const eyeH = 96;
+        ctx.fillStyle = 'rgba(129, 140, 248, 0.28)';
+        ctx.strokeStyle = '#818cf8';
+        ctx.beginPath();
+        ctx.ellipse(eyeX, cy, 6, eyeH / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a5b4fc';
+        ctx.fillText(`目镜 O₂ (f₂=${fEye}cm)`, eyeX, cy + eyeH / 2 + 18);
+
+        // Rays
+        const hasPrism = togglePrism.checked;
+        const prismX = (objX + focusX) * 0.52;
+        const slopeIn = 0.10; // ~5.7 deg visual representation
+        const imgTipY = hasPrism
+          ? cy - (focusX - objX) * slopeIn
+          : cy + (focusX - objX) * slopeIn;
+        const vDist = (u2 * fEye) / (fEye - u2); // virtual image distance to the left of eyepiece
+        const vImgX = eyeX - vDist * pxPerCm;
+        const vImgTipY = cy + (imgTipY - cy) * (vDist / u2);
+
+        const rayCount = Math.max(3, Math.round(diam));
+        const halfSpread = objH * 0.36;
+
+        for (let i = 0; i < rayCount; i++) {
+          const t = rayCount === 1 ? 0 : (i / (rayCount - 1)) * 2 - 1;
+          const hitY = cy + t * halfSpread;
+          const startX = 16;
+          const startY = hitY - (objX - startX) * slopeIn;
+
+          // Step 1+: Incoming parallel rays
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(objX, hitY);
+          ctx.stroke();
+
+          if (currentStep >= 2) {
+            // Step 2+: Objective to intermediate real image -> eyepiece
+            let eyeHitY;
+            if (hasPrism) {
+              // Dove prism total-internal-reflection bounce off the bottom base
+              const unflippedTipY = cy + (focusX - objX) * slopeIn;
+              const slopePre = (unflippedTipY - hitY) / (focusX - objX);
+              const prismLeft = prismX - 28;
+              const prismRight = prismX + 28;
+              const pHalfH = Math.max(32, halfSpread * 0.85);
+              const prismBottom = cy + pHalfH;
+              const prismEntryY = hitY + slopePre * (prismLeft - objX);
+              const prismExitY = cy - (hitY + slopePre * (prismRight - objX) - cy);
+              // Top ray (t=-1) bounces slightly further right; bottom ray (t=+1) bounces slightly further left
+              const bounceX = prismX - t * 12;
+
+              ctx.beginPath();
+              ctx.moveTo(objX, hitY);
+              ctx.lineTo(prismLeft, prismEntryY);
+              ctx.lineTo(bounceX, prismBottom);
+              ctx.lineTo(prismRight, prismExitY);
+              const slopePost = (imgTipY - prismExitY) / (focusX - prismRight);
+              eyeHitY = prismExitY + slopePost * (eyeX - prismRight);
+              ctx.lineTo(currentStep === 2 ? focusX : eyeX, currentStep === 2 ? imgTipY : eyeHitY);
+              ctx.stroke();
+            } else {
+              const slopeMid = (imgTipY - hitY) / (focusX - objX);
+              eyeHitY = hitY + slopeMid * (eyeX - objX);
+              ctx.beginPath();
+              ctx.moveTo(objX, hitY);
+              ctx.lineTo(currentStep === 2 ? focusX : eyeX, currentStep === 2 ? imgTipY : eyeHitY);
+              ctx.stroke();
+            }
+
+            if (currentStep >= 3) {
+              // Step 3+: Exact thin-lens refraction — exiting ray appears to come from (vImgX, vImgTipY)
+              const slopeOut = (eyeHitY - vImgTipY) / (eyeX - vImgX);
+              const endX = width - 26;
+              const endY = eyeHitY + slopeOut * (endX - eyeX);
+              ctx.beginPath();
+              ctx.moveTo(eyeX, eyeHitY);
+              ctx.lineTo(endX, endY);
+              ctx.stroke();
+
+              // Virtual backward extension converging exactly at (vImgX, vImgTipY)
+              ctx.save();
+              ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(eyeX, eyeHitY);
+              ctx.lineTo(vImgX, vImgTipY);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Step 2+: Intermediate real image
+        if (currentStep >= 2) {
+          ctx.strokeStyle = '#f43f5e';
+          ctx.fillStyle = '#f43f5e';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(focusX, cy);
+          ctx.lineTo(focusX, imgTipY);
+          ctx.stroke();
+          ctx.font = '600 11px "Noto Sans SC", sans-serif';
+          ctx.fillText(hasPrism ? '正立实像' : '倒立实像', focusX, hasPrism ? imgTipY - 10 : imgTipY + 14);
+        }
+
+        // Step 3+: Virtual image arrow
+        if (currentStep >= 3) {
+          if (vImgX > 16) {
+            ctx.save();
+            ctx.strokeStyle = '#a78bfa';
+            ctx.fillStyle = '#c4b5fd';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(vImgX, cy);
+            ctx.lineTo(vImgX, vImgTipY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '600 11px "Noto Sans SC", sans-serif';
+            ctx.fillText(hasPrism ? '正立放大虚像' : '倒立放大虚像', vImgX, hasPrism ? vImgTipY - 10 : vImgTipY + 15);
+            ctx.restore();
+          }
+        }
+
+        // Step 1 or 4 or 5: Angle α at O1
+        if (currentStep === 1 || currentStep >= 4) {
+          drawAngleArc(objX, cy, 42, Math.PI, Math.PI + Math.atan(slopeIn), '#fbbf24', 'α');
+        }
+        // Step 4 or 5: Angle β at O2
+        if (currentStep >= 4) {
+          const slopeOutCenter = (cy - vImgTipY) / (eyeX - vImgX);
+          const a = Math.atan(slopeOutCenter);
+          drawAngleArc(eyeX, cy, 36, Math.min(0, a), Math.max(0, a), '#a78bfa', 'β');
+        }
+
+        // Focal point dots
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(focusX, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('F₁', focusX, cy - 10);
+
+        ctx.fillStyle = '#a5b4fc';
+        ctx.beginPath(); ctx.arc(eyeFocusX, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText('F₂', eyeFocusX, cy - 10);
+
+        // Cm ruler / number axis at the bottom
+        const axisY = height - 24;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(16, axisY);
+        ctx.lineTo(width - 16, axisY);
+        ctx.stroke();
+
+        const minCm = Math.ceil((16 - objX) / pxPerCm);
+        const maxCm = Math.floor((width - 16 - objX) / pxPerCm);
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        for (let cm = minCm; cm <= maxCm; cm++) {
+          const x = objX + cm * pxPerCm;
+          const isMajor = cm % 5 === 0;
+          ctx.beginPath();
+          ctx.moveTo(x, axisY);
+          ctx.lineTo(x, axisY + (isMajor ? 6 : 3));
+          ctx.stroke();
+          if (isMajor) ctx.fillText(`${cm}`, x, axisY + 16);
+        }
+        ctx.textAlign = 'right';
+        ctx.fillText('cm', width - 16, axisY - 5);
+        ctx.restore();
+
+        // Optional Erecting Prism (Dove Prism) indicator
+        if (togglePrism.checked) {
+          const px = (objX + focusX) * 0.52;
+          const pHalfH = Math.max(32, halfSpread * 0.85);
+          ctx.save();
+          ctx.fillStyle = 'rgba(45, 212, 191, 0.14)';
+          ctx.strokeStyle = '#2dd4bf';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(px - 22, cy - pHalfH);
+          ctx.lineTo(px + 22, cy - pHalfH);
+          ctx.lineTo(px + 34, cy + pHalfH);
+          ctx.lineTo(px - 34, cy + pHalfH);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Highlight total internal reflection base
+          ctx.strokeStyle = '#5eead4';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px - 34, cy + pHalfH);
+          ctx.lineTo(px + 34, cy + pHalfH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#5eead4';
+          ctx.font = '600 10px "Noto Sans SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('正像棱镜 (全反射倒像变正)', px, cy - pHalfH - 8);
+          ctx.restore();
+        }
+
+        // Eye icon at the exit pupil (right behind the eyepiece where rays enter the eye)
+        const eyePosX = Math.min(width - 24, eyeX + fEye * 1.15 * pxPerCm);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👁️', eyePosX, cy + 6);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px "Noto Sans SC", sans-serif';
+        ctx.fillText('人眼(眼点)', eyePosX, cy + 24);
+      }
+
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentStep = parseInt(btn.dataset.step, 10);
+          document.querySelectorAll('.step-btn').forEach(b => {
+            b.className = 'step-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-sky-50';
+          });
+          btn.className = 'step-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-indigo-600 text-white';
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fObj = parseFloat(btn.dataset.f1);
+          fEye = parseFloat(btn.dataset.f2);
+          diam = parseFloat(btn.dataset.d);
+          fObjSlider.value = fObj;
+          fEyeSlider.value = fEye;
+          diamSlider.value = diam;
+          updateUI();
+        });
+      });
+
+      fObjSlider.addEventListener('input', () => { fObj = parseFloat(fObjSlider.value); updateUI(); });
+      fEyeSlider.addEventListener('input', () => { fEye = parseFloat(fEyeSlider.value); updateUI(); });
+      diamSlider.addEventListener('input', () => { diam = parseFloat(diamSlider.value); updateUI(); });
+      togglePrism.addEventListener('change', updateUI);
+      btnReset.addEventListener('click', () => {
+        fObj = 15; fEye = 5; diam = 5; currentStep = 5;
+        fObjSlider.value = fObj; fEyeSlider.value = fEye; diamSlider.value = diam;
+        togglePrism.checked = false;
+        updateUI();
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => drawTelescope()).observe(canvasWrapper);
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
