@@ -97,8 +97,18 @@
       </div>
 
       <!-- Canvas -->
-      <div id="canvasWrapper" class="relative w-full h-[350px] sm:h-[400px] rounded-xl border border-slate-200 bg-slate-900 overflow-hidden">
-        <canvas id="teleCanvas" class="block w-full h-full"></canvas>
+      <div id="canvasWrapper" class="relative w-full h-[350px] sm:h-[400px] rounded-xl border border-slate-200 bg-slate-900 overflow-hidden select-none">
+        <canvas id="teleCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+        <!-- Zoom & Pan Controls -->
+        <div class="absolute top-2.5 right-2.5 flex items-center gap-1 bg-slate-800/85 backdrop-blur-sm border border-slate-700 rounded-lg p-1 text-xs text-slate-200 shadow">
+          <button id="btnZoomOut" type="button" class="px-2 py-1 rounded hover:bg-slate-700 font-bold cursor-pointer" title="缩小">−</button>
+          <span id="zoomReadout" class="px-1.5 font-mono text-[11px] text-slate-300">100%</span>
+          <button id="btnZoomIn" type="button" class="px-2 py-1 rounded hover:bg-slate-700 font-bold cursor-pointer" title="放大">+</button>
+          <button id="btnZoomReset" type="button" class="px-2 py-1 rounded hover:bg-slate-700 text-[11px] text-sky-300 cursor-pointer" title="重置缩放与平移">重置</button>
+        </div>
+        <div class="absolute bottom-7 left-3 text-[10px] text-slate-400 pointer-events-none">
+          滚轮缩放 · 拖动平移
+        </div>
       </div>
 
       <!-- Sliders -->
@@ -221,25 +231,28 @@
       let fEye = 5;
       let diam = 5;
       let currentStep = 5; // 1..4 or 5 (all)
+      let zoom = 1;
+      let panX = 0;
+      let panY = 0;
+      let isPanning = false;
+      let panStartX = 0;
+      let panStartY = 0;
 
       const stepDescriptions = {
-        1: '第一步：远处物体发出近似平行光，以很小的视角 <span class="font-mono font-bold">α</span> 射向物镜；物镜直径 <span class="font-mono font-bold">D</span> 越大，接收的光线越多。',
-        2: '第二步：物镜（相当于照相机）将平行光会聚在焦点 <span class="font-mono font-bold">F₁</span> 处，成<span class="font-semibold">倒立、缩小的实像</span>。',
+        1: '第一步：远处物体（<span class="font-mono font-bold">u₁ &gt; 2f₁</span>）发出的光线以很小的视角 <span class="font-mono font-bold">α</span> 射向物镜；物镜直径 <span class="font-mono font-bold">D</span> 越大，接收的光线越多。',
+        2: '第二步：物镜（相当于照相机）在焦点 <span class="font-mono font-bold">F₁</span> 附近（略大于 <span class="font-mono font-bold">f₁</span>）成<span class="font-semibold">倒立、缩小的实像</span>。',
         3: '第三步：实像位于目镜一倍焦距 <span class="font-mono font-bold">F₂</span> 以内，目镜（相当于放大镜）将其成<span class="font-semibold">正立、放大的虚像</span>。',
-        4: '第四步：对比人眼视角——通过望远镜后，光线进入人眼的视角 <span class="font-mono font-bold">β</span> 远大于直接观察的视角 <span class="font-mono font-bold">α</span>！',
-        5: '完整光路：远处平行光经物镜会聚成<span class="font-semibold">倒立、缩小的实像</span>，再经目镜成<span class="font-semibold">正立、放大的虚像</span>，人眼视角从 <span class="font-mono font-bold">α</span> 增大到 <span class="font-mono font-bold">β</span>。'
+        4: '第四步：对比人眼视角——直接看远处物体的视角为 <span class="font-mono font-bold">α</span>，经望远镜观察的视角为 <span class="font-mono font-bold">β</span>，<span class="font-mono font-bold">β &gt; α</span>！',
+        5: '完整光路：远处物体经物镜在 <span class="font-mono font-bold">F₁</span> 附近成<span class="font-semibold">倒立、缩小的实像</span>，再经目镜成<span class="font-semibold">正立、放大的虚像</span>，视角从 <span class="font-mono font-bold">α</span> 增大到 <span class="font-mono font-bold">β</span>。'
       };
 
       function updateUI() {
         const mag = fObj / fEye;
-        const alphaDeg = 4.0;
-        const betaDeg = alphaDeg * mag;
 
         document.getElementById('fObjVal').textContent = `${fObj} cm`;
         document.getElementById('fEyeVal').textContent = `${fEye} cm`;
         document.getElementById('diamVal').textContent = `${diam} cm`;
         document.getElementById('magBadge').textContent = `放大倍率 M = ${mag.toFixed(1)}×`;
-        document.getElementById('angleReadout').textContent = `α = ${alphaDeg.toFixed(1)}° → β = ${betaDeg.toFixed(1)}° (${mag.toFixed(1)}×)`;
 
         const clampedScale = Math.min(4.2, Math.max(1.2, mag * 0.85));
         const hasPrism = togglePrism.checked;
@@ -297,13 +310,36 @@
 
         ctx.clearRect(0, 0, width, height);
 
+        ctx.save();
+        ctx.translate(panX, panY);
+        ctx.scale(zoom, zoom);
+
         const cy = height * 0.50;
-        const pxPerCm = Math.min(width / 44, 15.5);
+        // Real distant object: u1 = 5000 cm (50 m), height h0 = 400 cm (4 m)
+        const u1 = 5000;
+        const h0 = 400;
+        const v1 = (u1 * fObj) / (u1 - fObj); // real image just beyond F1 (e.g. 15.05 cm)
+        const u2 = fEye * 0.78; // real image inside F2 so eyepiece forms virtual image
+        const pxPerCm = Math.min(width / 42, 15.5);
+
         const objX = width * 0.28;
+        const objObjX = objX - u1 * pxPerCm; // far to the left (-5000 cm)
+        const objTipY = cy - h0 * pxPerCm;
         const focusX = objX + fObj * pxPerCm;
-        const u2 = fEye * 0.78; // place eyepiece slightly inside f2 so virtual image forms on-screen
-        const eyeX = focusX + u2 * pxPerCm;
+        const img1X = objX + v1 * pxPerCm;
+        const eyeX = img1X + u2 * pxPerCm;
         const eyeFocusX = eyeX - fEye * pxPerCm;
+
+        // Real image height in px (exact thin-lens magnification v1/u1)
+        const img1HeightPx = h0 * (v1 / u1) * pxPerCm;
+
+        // Live exact visual angles α and β
+        const alphaRad = Math.atan(h0 / u1);
+        const betaRad = Math.atan((h0 * (v1 / u1)) / u2);
+        const alphaDeg = (alphaRad * 180) / Math.PI;
+        const betaDeg = (betaRad * 180) / Math.PI;
+        document.getElementById('angleReadout').textContent =
+          `α = ${alphaDeg.toFixed(1)}° → β = ${betaDeg.toFixed(1)}° (${(betaDeg / alphaDeg).toFixed(1)}×)`;
 
         // Principal axis
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
@@ -340,13 +376,10 @@
         ctx.fillStyle = '#a5b4fc';
         ctx.fillText(`目镜 O₂ (f₂=${fEye}cm)`, eyeX, cy + eyeH / 2 + 18);
 
-        // Rays
+        // Rays from the actual object tip (objObjX, objTipY)
         const hasPrism = togglePrism.checked;
-        const prismX = (objX + focusX) * 0.52;
-        const slopeIn = 0.10; // ~5.7 deg visual representation
-        const imgTipY = hasPrism
-          ? cy - (focusX - objX) * slopeIn
-          : cy + (focusX - objX) * slopeIn;
+        const prismX = (objX + img1X) * 0.50;
+        const imgTipY = hasPrism ? cy - img1HeightPx : cy + img1HeightPx;
         const vDist = (u2 * fEye) / (fEye - u2); // virtual image distance to the left of eyepiece
         const vImgX = eyeX - vDist * pxPerCm;
         const vImgTipY = cy + (imgTipY - cy) * (vDist / u2);
@@ -357,55 +390,54 @@
         for (let i = 0; i < rayCount; i++) {
           const t = rayCount === 1 ? 0 : (i / (rayCount - 1)) * 2 - 1;
           const hitY = cy + t * halfSpread;
-          const startX = 16;
-          const startY = hitY - (objX - startX) * slopeIn;
 
-          // Step 1+: Incoming parallel rays
+          // Step 1+: Rays emitted from distant object tip (at -5000 cm), clipped to visible left edge
+          const slopeInRay = (hitY - objTipY) / (objX - objObjX);
+          const clipLeftX = -width; // far enough left to look seamless even when panned/zoomed
+          const clipLeftY = hitY - (objX - clipLeftX) * slopeInRay;
           ctx.strokeStyle = '#fbbf24';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(startX, startY);
+          ctx.moveTo(clipLeftX, clipLeftY);
           ctx.lineTo(objX, hitY);
           ctx.stroke();
 
           if (currentStep >= 2) {
-            // Step 2+: Objective to intermediate real image -> eyepiece
+            // Step 2+: Objective to intermediate real image at img1X -> eyepiece
             let eyeHitY;
             if (hasPrism) {
-              // Dove prism total-internal-reflection bounce off the bottom base
-              const unflippedTipY = cy + (focusX - objX) * slopeIn;
-              const slopePre = (unflippedTipY - hitY) / (focusX - objX);
-              const prismLeft = prismX - 28;
-              const prismRight = prismX + 28;
-              const pHalfH = Math.max(32, halfSpread * 0.85);
+              const unflippedTipY = cy + img1HeightPx;
+              const slopePre = (unflippedTipY - hitY) / (img1X - objX);
+              const prismLeft = prismX - 24;
+              const prismRight = prismX + 24;
+              const pHalfH = Math.max(30, halfSpread * 0.82);
               const prismBottom = cy + pHalfH;
               const prismEntryY = hitY + slopePre * (prismLeft - objX);
               const prismExitY = cy - (hitY + slopePre * (prismRight - objX) - cy);
-              // Top ray (t=-1) bounces slightly further right; bottom ray (t=+1) bounces slightly further left
-              const bounceX = prismX - t * 12;
+              const bounceX = prismX - t * 10;
 
               ctx.beginPath();
               ctx.moveTo(objX, hitY);
               ctx.lineTo(prismLeft, prismEntryY);
               ctx.lineTo(bounceX, prismBottom);
               ctx.lineTo(prismRight, prismExitY);
-              const slopePost = (imgTipY - prismExitY) / (focusX - prismRight);
+              const slopePost = (imgTipY - prismExitY) / (img1X - prismRight);
               eyeHitY = prismExitY + slopePost * (eyeX - prismRight);
-              ctx.lineTo(currentStep === 2 ? focusX : eyeX, currentStep === 2 ? imgTipY : eyeHitY);
+              ctx.lineTo(currentStep === 2 ? img1X : eyeX, currentStep === 2 ? imgTipY : eyeHitY);
               ctx.stroke();
             } else {
-              const slopeMid = (imgTipY - hitY) / (focusX - objX);
+              const slopeMid = (imgTipY - hitY) / (img1X - objX);
               eyeHitY = hitY + slopeMid * (eyeX - objX);
               ctx.beginPath();
               ctx.moveTo(objX, hitY);
-              ctx.lineTo(currentStep === 2 ? focusX : eyeX, currentStep === 2 ? imgTipY : eyeHitY);
+              ctx.lineTo(currentStep === 2 ? img1X : eyeX, currentStep === 2 ? imgTipY : eyeHitY);
               ctx.stroke();
             }
 
             if (currentStep >= 3) {
               // Step 3+: Exact thin-lens refraction — exiting ray appears to come from (vImgX, vImgTipY)
               const slopeOut = (eyeHitY - vImgTipY) / (eyeX - vImgX);
-              const endX = width - 26;
+              const endX = width - 20;
               const endY = eyeHitY + slopeOut * (endX - eyeX);
               ctx.beginPath();
               ctx.moveTo(eyeX, eyeHitY);
@@ -425,17 +457,17 @@
           }
         }
 
-        // Step 2+: Intermediate real image
+        // Step 2+: Intermediate real image at img1X (near F1)
         if (currentStep >= 2) {
           ctx.strokeStyle = '#f43f5e';
           ctx.fillStyle = '#f43f5e';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(focusX, cy);
-          ctx.lineTo(focusX, imgTipY);
+          ctx.moveTo(img1X, cy);
+          ctx.lineTo(img1X, imgTipY);
           ctx.stroke();
           ctx.font = '600 11px "Noto Sans SC", sans-serif';
-          ctx.fillText(hasPrism ? '正立实像' : '倒立实像', focusX, hasPrism ? imgTipY - 10 : imgTipY + 14);
+          ctx.fillText(hasPrism ? '正立实像' : '倒立实像', img1X, hasPrism ? imgTipY - 10 : imgTipY + 14);
         }
 
         // Step 3+: Virtual image arrow
@@ -457,11 +489,11 @@
           }
         }
 
-        // Step 1 or 4 or 5: Angle α at O1
+        // Step 1 or 4 or 5: Exact visual angle α at O1 (between chief ray from object tip and principal axis)
         if (currentStep === 1 || currentStep >= 4) {
-          drawAngleArc(objX, cy, 42, Math.PI, Math.PI + Math.atan(slopeIn), '#fbbf24', 'α');
+          drawAngleArc(objX, cy, 46, Math.PI, Math.PI + alphaRad, '#fbbf24', 'α');
         }
-        // Step 4 or 5: Angle β at O2
+        // Step 4 or 5: Exact visual angle β at O2
         if (currentStep >= 4) {
           const slopeOutCenter = (cy - vImgTipY) / (eyeX - vImgX);
           const a = Math.atan(slopeOutCenter);
@@ -508,17 +540,17 @@
 
         // Optional Erecting Prism (Dove Prism) indicator
         if (togglePrism.checked) {
-          const px = (objX + focusX) * 0.52;
-          const pHalfH = Math.max(32, halfSpread * 0.85);
+          const px = prismX;
+          const pHalfH = Math.max(30, halfSpread * 0.82);
           ctx.save();
           ctx.fillStyle = 'rgba(45, 212, 191, 0.14)';
           ctx.strokeStyle = '#2dd4bf';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(px - 22, cy - pHalfH);
-          ctx.lineTo(px + 22, cy - pHalfH);
-          ctx.lineTo(px + 34, cy + pHalfH);
-          ctx.lineTo(px - 34, cy + pHalfH);
+          ctx.moveTo(px - 20, cy - pHalfH);
+          ctx.lineTo(px + 20, cy - pHalfH);
+          ctx.lineTo(px + 28, cy + pHalfH);
+          ctx.lineTo(px - 28, cy + pHalfH);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
@@ -527,8 +559,8 @@
           ctx.strokeStyle = '#5eead4';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(px - 34, cy + pHalfH);
-          ctx.lineTo(px + 34, cy + pHalfH);
+          ctx.moveTo(px - 28, cy + pHalfH);
+          ctx.lineTo(px + 28, cy + pHalfH);
           ctx.stroke();
 
           ctx.fillStyle = '#5eead4';
@@ -547,6 +579,77 @@
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 10px "Noto Sans SC", sans-serif';
         ctx.fillText('人眼(眼点)', eyePosX, cy + 24);
+
+        ctx.restore();
+
+        // Mini-map (全景缩略图) pinned to top-left corner
+        const mmX = 12, mmY = 12, mmW = 200, mmH = 74;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(mmX, mmY, mmW, mmH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Mini-map title
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9.5px "Noto Sans SC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('全景缩略图 (u₁ = 5000 cm)', mmX + 8, mmY + 13);
+
+        const mmAxisY = mmY + 48;
+        const mmObjX = mmX + 22;
+        const mmTeleX = mmX + mmW - 32;
+
+        // Axis
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(mmX + 8, mmAxisY);
+        ctx.lineTo(mmX + mmW - 8, mmAxisY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Distant object (4m tall)
+        ctx.strokeStyle = '#34d399';
+        ctx.fillStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(mmObjX, mmAxisY);
+        ctx.lineTo(mmObjX, mmAxisY - 22);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(mmObjX, mmAxisY - 24);
+        ctx.lineTo(mmObjX - 3.5, mmAxisY - 18);
+        ctx.lineTo(mmObjX + 3.5, mmAxisY - 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = '9px "Noto Sans SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('物体', mmObjX, mmAxisY + 11);
+
+        // Rays from object tip to telescope
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mmObjX, mmAxisY - 22);
+        ctx.lineTo(mmTeleX, mmAxisY - 4);
+        ctx.moveTo(mmObjX, mmAxisY - 22);
+        ctx.lineTo(mmTeleX, mmAxisY + 4);
+        ctx.stroke();
+
+        // Highlighted telescope viewport box
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(mmTeleX - 4, mmAxisY - 11, 24, 22);
+        ctx.fillRect(mmTeleX - 4, mmAxisY - 11, 24, 22);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '9px "Noto Sans SC", sans-serif';
+        ctx.fillText('望远镜', mmTeleX + 8, mmAxisY + 21);
+        ctx.restore();
       }
 
       document.querySelectorAll('.step-btn').forEach(btn => {
@@ -576,10 +679,57 @@
       fEyeSlider.addEventListener('input', () => { fEye = parseFloat(fEyeSlider.value); updateUI(); });
       diamSlider.addEventListener('input', () => { diam = parseFloat(diamSlider.value); updateUI(); });
       togglePrism.addEventListener('change', updateUI);
+      function setZoom(newZoom, pivotX, pivotY) {
+        const clamped = Math.max(0.6, Math.min(4.0, newZoom));
+        const rect = canvas.getBoundingClientRect();
+        const px = pivotX !== undefined ? pivotX : rect.width / 2;
+        const py = pivotY !== undefined ? pivotY : rect.height / 2;
+        panX = px - ((px - panX) / zoom) * clamped;
+        panY = py - ((py - panY) / zoom) * clamped;
+        zoom = clamped;
+        document.getElementById('zoomReadout').textContent = `${Math.round(zoom * 100)}%`;
+        drawTelescope();
+      }
+
+      function resetView() {
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+        document.getElementById('zoomReadout').textContent = '100%';
+        drawTelescope();
+      }
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+        setZoom(zoom * factor, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isPanning = true;
+        panStartX = e.clientX - panX;
+        panStartY = e.clientY - panY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isPanning) return;
+        panX = e.clientX - panStartX;
+        panY = e.clientY - panStartY;
+        drawTelescope();
+      });
+      canvas.addEventListener('pointerup', () => { isPanning = false; });
+      canvas.addEventListener('pointercancel', () => { isPanning = false; });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => setZoom(zoom * 1.25));
+      document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(zoom / 1.25));
+      document.getElementById('btnZoomReset').addEventListener('click', resetView);
+
       btnReset.addEventListener('click', () => {
         fObj = 15; fEye = 5; diam = 5; currentStep = 5;
         fObjSlider.value = fObj; fEyeSlider.value = fEye; diamSlider.value = diam;
         togglePrism.checked = false;
+        resetView();
         updateUI();
       });
 
