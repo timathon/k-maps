@@ -419,6 +419,25 @@ const COURSE_TREE_DATA = [
                 }
               }
             ]
+          },
+          {
+            "type": "folder",
+            "id": "node-m8a-chz",
+            "name": "m8a-chz",
+            "open": false,
+            "children": [
+              {
+                "type": "file",
+                "dataTitle": "新定义垂差函数与垂差点动态解答 - 八年级上册数学",
+                "href": "math/m8a/m8a-chz/m8a-chz-vertical-diff-func.html",
+                "name": "m8a-chz-vertical-diff-func.html",
+                "title": "新定义“垂差函数”与“垂差点”动态解答",
+                "badge": {
+                  "text": "Logic",
+                  "class": "badge-logic"
+                }
+              }
+            ]
           }
         ]
       }
