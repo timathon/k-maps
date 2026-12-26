@@ -436,6 +436,25 @@ const COURSE_TREE_DATA = [
                   "text": "Logic",
                   "class": "badge-logic"
                 }
+              },
+              {
+                "type": "folder",
+                "id": "node-m8b-chz-strategies",
+                "name": "m8b-chz-strategies",
+                "open": false,
+                "children": [
+                  {
+                    "type": "file",
+                    "dataTitle": "轴美点与倍美函数新定义综合策略 - 八年级上册数学",
+                    "href": "math/m8a/m8a-chz/m8b-chz-strategies/m8b-chz-strategies-1.html",
+                    "name": "m8b-chz-strategies-1.html",
+                    "title": "轴美点与倍美函数（新定义综合）",
+                    "badge": {
+                      "text": "Logic",
+                      "class": "badge-logic"
+                    }
+                  }
+                ]
               }
             ]
           }

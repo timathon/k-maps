@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>八上数学综合 - 函数新定义策略 - 轴美点与倍美函数</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-y: auto !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .option-btn {
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateX(4px);
+            border-color: #3b82f6;
+        }
+
+        .correct-ans {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+        }
+
+        .wrong-ans {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        /* MathJax Mobile Responsiveness */
+        #explanation-content mjx-container,
+        #question-area mjx-container {
+            display: inline-block !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            vertical-align: middle;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        #explanation-content mjx-container[display="true"],
+        #question-area mjx-container[display="true"] {
+            display: block !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+        }
+
+        #explanation-content mjx-container::-webkit-scrollbar,
+        #question-area mjx-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            #explanation-content mjx-container,
+            #question-area mjx-container {
+                font-size: 88% !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-4xl mx-auto space-y-8" style="max-width: 1080px !important; margin: 0 auto !important;">
+
+        <!-- Header -->
+        <div class="text-center space-y-2 relative">
+            <a href="index.html"
+                class="absolute -top-10 left-0 md:top-0 md:left-4 flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-sm border border-gray-200 text-lg opacity-50 hover:opacity-100 hover:bg-gray-50 hover:shadow transition-all hover:scale-105"
+                title="返回目录">
+                🏠
+            </a>
+            <h1 class="text-3xl font-bold text-slate-800">八上数学综合 - 函数新定义策略 - 轴美点与倍美函数</h1>
+            <p class="text-slate-500">抛弃题海战术，掌握新定义问题的代数转化与数形结合思维</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-indigo-50 px-6 py-4 border-b border-indigo-100 flex justify-between items-center">
+                <h2 class="text-lg font-semibold text-indigo-800">原题呈现</h2>
+                <span class="px-3 py-1 bg-amber-200 text-amber-800 text-xs rounded-full font-medium">难度：★★★★☆</span>
+            </div>
+            <div class="p-6 md:flex gap-8 items-center">
+                <div class="flex-1 space-y-3 text-slate-700 leading-relaxed text-sm md:text-base">
+                    <p><strong>23.（13分）［阅读理解］</strong>在平面直角坐标系中，给出如下定义：</p>
+                    <p><strong>定义一：</strong>若有三点 $P, M, N$，且 $PM = PN$，则称 $P$ 是点 $M, N$ 的“轴美点”；</p>
+                    <p><strong>定义二：</strong>若函数图象上存在某点 $P$，且点 $P$ 到 $x$ 轴和 $y$ 轴的距离中，其中一个距离是另一个距离的 $2$ 倍，则称 $P$ 为该函数的“倍美点”，此函数称为“倍美函数”。如点 $(-2, 4)$ 是函数 $y = -\frac{1}{2}x + 3$ 图象上的点，函数 $y = -\frac{1}{2}x + 3$ 是“倍美函数”，点 $(-2, 4)$ 是该函数的“倍美点”。</p>
+                    <p class="font-medium text-slate-900">(1) 已知函数 $y = x + 2$ 与 $x$ 轴和 $y$ 轴分别相交于点 $A, B$，若有三点 $C(-3, 2), D(-2, 2), E(0, -2)$，则其中是点 $A, B$ 的“轴美点”的是 ________.（填字母）</p>
+                    <p class="font-medium text-slate-900">(2) 已知两点 $G(-2, 0), H(0, 4)$.</p>
+                    <p class="font-medium text-slate-900 pl-4">① 请说明点 $G, H$ 的“轴美点”在函数 $y = -\frac{1}{2}x + \frac{3}{2}$ 的图象上；</p>
+                    <p class="font-medium text-slate-900 pl-4">② 在①的条件下，若“倍美函数” $y = mx - 3$ 的图象上存在点 $P$，使得 $P$ 既是点 $G, H$ 的“轴美点”，又是此函数的“倍美点”，求出 $m$ 的值.</p>
+                    <p class="font-medium text-slate-900">(3) 已知“倍美函数” $y = |x - 2| + n$，是否存在整数 $n$ 使得该函数的图象上恰好有三个“倍美点”？若存在，写出 $n$ 的值和“倍美点”的坐标；若不存在，请说明理由.</p>
+                </div>
+
+                <div
+                    class="w-64 h-56 flex-shrink-0 mx-auto mt-6 md:mt-0 relative bg-slate-50 rounded-lg border border-slate-100 p-2">
+                    <svg viewBox="0 0 260 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Grid axes -->
+                        <line x1="20" y1="120" x2="245" y2="120" stroke="#64748b" stroke-width="1.5" marker-end="url(#axisArrow)" />
+                        <line x1="120" y1="205" x2="120" y2="15" stroke="#64748b" stroke-width="1.5" marker-end="url(#axisArrow)" />
+                        <text x="238" y="135" class="fill-slate-600 text-xs font-serif italic">x</text>
+                        <text x="128" y="22" class="fill-slate-600 text-xs font-serif italic">y</text>
+                        <text x="108" y="134" class="fill-slate-500 text-xs font-serif italic">O</text>
+
+                        <!-- Four "倍美点" lines: y = ±2x, y = ±1/2 x -->
+                        <line x1="75" y1="210" x2="165" y2="30" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" />
+                        <line x1="75" y1="30" x2="165" y2="210" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" />
+                        <line x1="20" y1="170" x2="220" y2="70" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" />
+                        <line x1="20" y1="70" x2="220" y2="170" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" />
+
+                        <!-- Labels for dashed lines -->
+                        <text x="168" y="38" class="fill-slate-400 text-[9px]">y=2x</text>
+                        <text x="48" y="38" class="fill-slate-400 text-[9px]">y=-2x</text>
+                        <text x="206" y="66" class="fill-slate-400 text-[9px]">y=½x</text>
+                        <text x="206" y="176" class="fill-slate-400 text-[9px]">y=-½x</text>
+
+                        <!-- Perpendicular bisector y = -1/2 x + 3/2 (shifted scale: 1 unit = 20px) -->
+                        <line x1="30" y1="45" x2="220" y2="140" stroke="#4f46e5" stroke-width="2" />
+
+                        <!-- Points G(-2,0) -> (80,120), H(0,4) -> (120,40) -->
+                        <line x1="80" y1="120" x2="120" y2="40" stroke="#cbd5e1" stroke-width="1" />
+                        <circle cx="80" cy="120" r="3.5" class="fill-rose-500" />
+                        <text x="58" y="135" class="fill-rose-600 text-[10px] font-bold">G(-2,0)</text>
+                        <circle cx="120" cy="40" r="3.5" class="fill-rose-500" />
+                        <text x="126" y="42" class="fill-rose-600 text-[10px] font-bold">H(0,4)</text>
+
+                        <!-- Midpoint (-1, 2) -> (100, 80) -->
+                        <circle cx="100" cy="80" r="3" class="fill-indigo-600" />
+
+                        <defs>
+                            <marker id="axisArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                                <path d="M0,0 L6,3 L0,6 Z" fill="#64748b" />
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-container"
+            class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative min-h-[400px]">
+            <div class="w-full bg-slate-100 h-1.5">
+                <div id="progress-bar" class="bg-indigo-600 h-1.5 transition-all duration-500" style="width: 16%;">
+                </div>
+            </div>
+            <div class="p-6 md:p-8" id="question-area">
+            </div>
+        </div>
+
+    </div>
+
+    <div id="detail-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity duration-300"
+            onclick="closeModal()"></div>
+        <div id="modal-content-wrapper"
+            class="relative bg-white rounded-2xl max-w-lg w-full mx-4 overflow-hidden shadow-2xl border border-slate-100 transform transition-all duration-300 scale-95 opacity-0">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">策略详情</h3>
+                <button onclick="closeModal()"
+                    class="text-slate-400 hover:text-slate-600 focus:outline-none text-2xl font-light">&times;</button>
+            </div>
+            <div class="p-6">
+                <div id="modal-body" class="text-slate-600 text-base leading-relaxed space-y-4"></div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 text-right">
+                <button onclick="closeModal()"
+                    class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-sm transition-colors text-sm">
+                    我知道了
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                step: "第一步：翻译新定义，破除陌生感",
+                question: "面对“轴美点”（$PM = PN$）和“倍美点”（到两轴距离一个是另一个的 $2$ 倍）这两个新定义，我们破题的第一步核心策略是什么？",
+                options: [
+                    { text: "把“轴美点”翻译为 $PM^2 = PN^2$ 或线段 $MN$ 的垂直平分线；把“倍美点”翻译为四条过原点的直线 $y = \\pm 2x$ 和 $y = \\pm \\frac{1}{2}x$。", isCorrect: true },
+                    { text: "只记住题目中举的例子 $(-2, 4)$，认为“倍美点”一定满足 $y = -2x$。", isCorrect: false },
+                    { text: "分别画出每个点的垂线，只靠肉眼观察距离是否相等。", isCorrect: false }
+                ],
+                explanation: `<strong>思维进阶：</strong> 新定义问题的本质是“披着新外衣的旧知识”。<br><br>• “轴美点” $PM = PN$：代数上用两点间距离公式平方消去根号，几何上就是线段 $MN$ 的<strong>垂直平分线</strong>。<br>• “倍美点”到两轴距离为 $2$ 倍关系：$|y| = 2|x|$ 或 $|x| = 2|y|$，去掉绝对值恰好对应 <strong>4 条过原点的直线</strong>：$y = 2x, y = -2x, y = \\frac{1}{2}x, y = -\\frac{1}{2}x$。
+                <div class="mt-4 bg-white rounded-lg border border-indigo-100 p-3 flex flex-col sm:flex-row items-center justify-around gap-3">
+                    <svg viewBox="0 0 180 140" class="w-44 h-36">
+                        <line x1="15" y1="115" x2="165" y2="115" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="30" y1="130" x2="30" y2="15" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="50" y1="95" x2="130" y2="55" stroke="#475569" stroke-width="1.5"/>
+                        <line x1="62" y1="20" x2="118" y2="130" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="4,2"/>
+                        <line x1="50" y1="95" x2="75" y2="45" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <line x1="130" y1="55" x2="75" y2="45" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <circle cx="50" cy="95" r="3" fill="#475569"/>
+                        <circle cx="130" cy="55" r="3" fill="#475569"/>
+                        <circle cx="75" cy="45" r="3.5" fill="#e11d48"/>
+                        <text x="42" y="109" font-size="10" fill="#334155">M</text>
+                        <text x="134" y="59" font-size="10" fill="#334155">N</text>
+                        <text x="80" y="42" font-size="10" fill="#e11d48" font-weight="bold">P (PM=PN)</text>
+                        <text x="58" y="132" font-size="9" fill="#4f46e5">垂直平分线</text>
+                    </svg>
+                    <svg viewBox="0 0 180 140" class="w-44 h-36">
+                        <line x1="15" y1="70" x2="165" y2="70" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="90" y1="130" x2="90" y2="10" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="60" y1="130" x2="120" y2="10" stroke="#4f46e5" stroke-width="1.5"/>
+                        <line x1="60" y1="10" x2="120" y2="130" stroke="#0891b2" stroke-width="1.5"/>
+                        <line x1="15" y1="107.5" x2="165" y2="32.5" stroke="#059669" stroke-width="1.5"/>
+                        <line x1="15" y1="32.5" x2="165" y2="107.5" stroke="#d97706" stroke-width="1.5"/>
+                        <circle cx="90" cy="70" r="2.5" fill="#334155"/>
+                        <text x="122" y="18" font-size="8.5" fill="#4f46e5">y=2x</text>
+                        <text x="34" y="18" font-size="8.5" fill="#0891b2">y=-2x</text>
+                        <text x="138" y="29" font-size="8.5" fill="#059669">y=½x</text>
+                        <text x="136" y="116" font-size="8.5" fill="#d97706">y=-½x</text>
+                        <text x="64" y="136" font-size="9" fill="#334155">4条倍美直线</text>
+                    </svg>
+                </div>`
+            },
+            {
+                step: "第二步：精准代算，快速突破第(1)问",
+                question: "函数 $y = x + 2$ 与 $x$ 轴、$y$ 轴交于 $A(-2, 0), B(0, 2)$。判断 $C(-3, 2), D(-2, 2), E(0, -2)$ 哪个是 $A, B$ 的“轴美点”？",
+                options: [
+                    { text: "点 $C(-3, 2)$，因为它离 $B$ 很近。", isCorrect: false },
+                    { text: "点 $D(-2, 2)$，因为 $DA = 2$ 且 $DB = 2$，满足 $DA = DB$。", isCorrect: true },
+                    { text: "点 $E(0, -2)$，因为它与 $B$ 关于 $x$ 轴对称。", isCorrect: false }
+                ],
+                explanation: `<strong>思维进阶：</strong> 直接利用“平方比较法”避免根号运算：<br>• $C(-3,2)$：$CA^2 = 1^2 + 2^2 = 5$，$CB^2 = 3^2 + 0^2 = 9$（不相等）。<br>• $D(-2,2)$：$DA^2 = 0^2 + 2^2 = 4$，$DB^2 = 2^2 + 0^2 = 4$（<strong>相等！</strong>）。<br>• $E(0,-2)$：$EA^2 = 2^2 + 2^2 = 8$，$EB^2 = 0^2 + 4^2 = 16$（不相等）。<br>故填 <strong>D</strong>。
+                <div class="mt-4 bg-white rounded-lg border border-indigo-100 p-3 flex justify-center">
+                    <svg viewBox="0 0 240 180" class="w-56 h-44">
+                        <!-- origin (130, 95), scale 25px/unit -->
+                        <line x1="20" y1="95" x2="220" y2="95" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="130" y1="170" x2="130" y2="15" stroke="#94a3b8" stroke-width="1"/>
+                        <text x="214" y="108" font-size="9" fill="#64748b">x</text>
+                        <text x="135" y="20" font-size="9" fill="#64748b">y</text>
+                        <text x="120" y="106" font-size="8" fill="#64748b">O</text>
+                        <!-- y = x + 2: (-3,-1)->(55,120), (2,4)->(180,-5) clipped -->
+                        <line x1="55" y1="120" x2="165" y2="10" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <!-- DA = DB = 2 highlighted -->
+                        <line x1="80" y1="45" x2="80" y2="95" stroke="#059669" stroke-width="2"/>
+                        <line x1="80" y1="45" x2="130" y2="45" stroke="#059669" stroke-width="2"/>
+                        <text x="64" y="74" font-size="8.5" fill="#059669" font-weight="bold">2</text>
+                        <text x="102" y="40" font-size="8.5" fill="#059669" font-weight="bold">2</text>
+                        <!-- A(-2,0), B(0,2), C(-3,2), D(-2,2), E(0,-2) -->
+                        <circle cx="80" cy="95" r="3.2" fill="#334155"/>
+                        <text x="68" y="109" font-size="9" fill="#334155">A(-2,0)</text>
+                        <circle cx="130" cy="45" r="3.2" fill="#334155"/>
+                        <text x="136" y="48" font-size="9" fill="#334155">B(0,2)</text>
+                        <circle cx="55" cy="45" r="3" fill="#94a3b8"/>
+                        <text x="20" y="42" font-size="8.5" fill="#64748b">C(-3,2)</text>
+                        <circle cx="80" cy="45" r="4" fill="#059669"/>
+                        <text x="68" y="34" font-size="9" fill="#059669" font-weight="bold">D(-2,2)</text>
+                        <circle cx="130" cy="145" r="3" fill="#94a3b8"/>
+                        <text x="136" y="148" font-size="8.5" fill="#64748b">E(0,-2)</text>
+                    </svg>
+                </div>`
+            },
+            {
+                step: "第三步：建立方程，推导“轴美点”轨迹",
+                question: "第(2)①问中，已知 $G(-2, 0), H(0, 4)$。如何严格说明 $G, H$ 的“轴美点”在直线 $y = -\\frac{1}{2}x + \\frac{3}{2}$ 上？",
+                options: [
+                    { text: "任取一个点代入直线方程验证成立即可。", isCorrect: false },
+                    { text: "设任意“轴美点”为 $P(x, y)$，根据 $PG^2 = PH^2$ 列出方程并化简。", isCorrect: true },
+                    { text: "只求出线段 $GH$ 的中点 $(-1, 2)$ 代入验证。", isCorrect: false }
+                ],
+                explanation: `<strong>思维进阶：</strong> 证明“所有满足条件的点都在某直线上”，必须设<strong>一般动点 $P(x, y)$</strong>，不能用特殊点代替！<br><br>由 $PG = PH$ 得 $(x+2)^2 + y^2 = x^2 + (y-4)^2$。<br>展开后 $x^2, y^2$ 双双抵消：$4x + 4 = -8y + 16$，整理即得：<br>$$y = -\\frac{1}{2}x + \\frac{3}{2}$$
+                <div class="mt-4 bg-white rounded-lg border border-indigo-100 p-3 flex justify-center">
+                    <svg viewBox="0 0 240 175" class="w-56 h-40">
+                        <!-- origin (110, 125), scale 20px/unit -->
+                        <line x1="15" y1="125" x2="225" y2="125" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="110" y1="165" x2="110" y2="12" stroke="#94a3b8" stroke-width="1"/>
+                        <text x="218" y="137" font-size="9" fill="#64748b">x</text>
+                        <text x="115" y="18" font-size="9" fill="#64748b">y</text>
+                        <!-- segment GH: G(-2,0)->(70,125), H(0,4)->(110,45) -->
+                        <line x1="70" y1="125" x2="110" y2="45" stroke="#64748b" stroke-width="1.4"/>
+                        <!-- perp bisector y = -0.5x + 1.5: (-4,3.5)->(30,55), (5,-1)->(210,145) -->
+                        <line x1="30" y1="55" x2="210" y2="145" stroke="#4f46e5" stroke-width="2"/>
+                        <text x="148" y="106" font-size="8.5" fill="#4f46e5" font-weight="bold">y = -½x + 3/2</text>
+                        <!-- P(2, 0.5) -> (150, 115) with PG = PH -->
+                        <line x1="70" y1="125" x2="150" y2="115" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <line x1="110" y1="45" x2="150" y2="115" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <!-- Points -->
+                        <circle cx="70" cy="125" r="3.2" fill="#334155"/>
+                        <text x="48" y="139" font-size="8.5" fill="#334155">G(-2,0)</text>
+                        <circle cx="110" cy="45" r="3.2" fill="#334155"/>
+                        <text x="116" y="45" font-size="8.5" fill="#334155">H(0,4)</text>
+                        <circle cx="90" cy="85" r="2.5" fill="#4f46e5"/>
+                        <text x="53" y="83" font-size="8" fill="#4f46e5">(-1,2)</text>
+                        <circle cx="150" cy="115" r="3.5" fill="#e11d48"/>
+                        <text x="155" y="121" font-size="8.5" fill="#e11d48" font-weight="bold">P(x,y)</text>
+                    </svg>
+                </div>`
+            },
+            {
+                step: "第四步：联立求交点，分类求参数 $m$",
+                question: "第(2)②问中，点 $P$ 同时是 $G, H$ 的“轴美点”和函数 $y = mx - 3$ 的“倍美点”。我们将直线 $y = -\\frac{1}{2}x + \\frac{3}{2}$ 与 4 条“倍美直线”联立时，特别容易忽略什么？",
+                options: [
+                    { text: "与 $y = -\\frac{1}{2}x$ 联立时，两直线斜率相同（平行），无交点，需要舍去。", isCorrect: true },
+                    { text: "只需要联立 $y = 2x$ 和 $y = -2x$ 两条直线就够了。", isCorrect: false },
+                    { text: "交点坐标必须是整数，分数交点要舍去。", isCorrect: false }
+                ],
+                explanation: `<strong>思维进阶：</strong> 逐一联立不重不漏：<br>① 与 $y = 2x$ 交于 $\\left(\\frac{3}{5}, \\frac{6}{5}\\right)$ $\\Rightarrow \\frac{6}{5} = \\frac{3}{5}m - 3 \\Rightarrow m = 7$。<br>② 与 $y = -2x$ 交于 $(-1, 2)$ $\\Rightarrow 2 = -m - 3 \\Rightarrow m = -5$。<br>③ 与 $y = \\frac{1}{2}x$ 交于 $\\left(\\frac{3}{2}, \\frac{3}{4}\\right)$ $\\Rightarrow \\frac{3}{4} = \\frac{3}{2}m - 3 \\Rightarrow m = \\frac{5}{2}$。<br>④ 与 $y = -\\frac{1}{2}x$ <strong>平行无交点</strong>！<br>所以 $m = 7$ 或 $-5$ 或 $\\frac{5}{2}$。
+                <div class="mt-4 bg-white rounded-lg border border-indigo-100 p-3 flex justify-center">
+                    <svg viewBox="0 0 250 175" class="w-60 h-42">
+                        <!-- origin (115, 110), scale 28px/unit -->
+                        <line x1="15" y1="110" x2="235" y2="110" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="115" y1="165" x2="115" y2="12" stroke="#94a3b8" stroke-width="1"/>
+                        <!-- 4 lines -->
+                        <line x1="87" y1="166" x2="160" y2="20" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <line x1="70" y1="20" x2="143" y2="166" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <line x1="25" y1="155" x2="225" y2="55" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <!-- parallel line y = -0.5x highlighted dashed amber -->
+                        <line x1="25" y1="65" x2="225" y2="165" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+                        <text x="172" y="158" font-size="8" fill="#d97706">y=-½x (平行)</text>
+                        <!-- y = -0.5x + 1.5 -->
+                        <line x1="25" y1="23" x2="225" y2="123" stroke="#4f46e5" stroke-width="2"/>
+                        <!-- Intersections: (-1,2)->(87,54), (0.6,1.2)->(132,76), (1.5,0.75)->(157,89) -->
+                        <circle cx="87" cy="54" r="3.5" fill="#e11d48"/>
+                        <text x="50" y="50" font-size="8.5" fill="#e11d48" font-weight="bold">(-1,2)</text>
+                        <circle cx="132" cy="76" r="3.5" fill="#059669"/>
+                        <text x="135" y="70" font-size="8.5" fill="#059669" font-weight="bold">(⅗, 6/5)</text>
+                        <circle cx="157" cy="89" r="3.5" fill="#0891b2"/>
+                        <text x="163" y="88" font-size="8.5" fill="#0891b2" font-weight="bold">(3/2, ¾)</text>
+                    </svg>
+                </div>`
+            },
+            {
+                step: "第五步：数形结合，锁定绝对值函数的临界位置",
+                question: "第(3)问中，$y = |x - 2| + n$ 的图象是一条顶点为 $(2, n)$、开口向上的 V 形折线（左射线斜率 $-1$，右射线斜率 $1$）。怎样才能使它与 4 条“倍美直线”恰好有 3 个交点？",
+                options: [
+                    { text: "让折线的左射线与 $y = -\\frac{1}{2}x$ 平行即可。", isCorrect: false },
+                    { text: "让顶点 $(2, n)$ 刚好落在其中一条“倍美直线”上，或让折线经过原点 $(0, 0)$（多线重合点），再逐一验证交点个数。", isCorrect: true },
+                    { text: "随便选一个整数 $n$ 代入计算，只要大于 $0$ 就一定有 3 个交点。", isCorrect: false }
+                ],
+                explanation: `<strong>思维进阶：</strong> 折线沿 $y$ 轴上下平移时，交点个数发生变化的<strong>临界状态</strong>出现在顶点 $(2, n)$ 经过 4 条倍美直线（$n = 4, 1, -1, -4$）或折线经过原点 $(0, 0)$（$n = -2$）的时刻！<br><br>经逐一检验：<br>• <strong>当 $n = 1$ 时</strong>，顶点 $(2, 1)$ 在 $y = \\frac{1}{2}x$ 上，恰好有 <strong>3 个</strong>“倍美点”：$(-3, 6), (1, 2), (2, 1)$。<br>• <strong>（补充）当 $n = -2$ 时</strong>，左射线经过原点 $(0, 0)$（四线重合），共有 3 个不同交点：$(0, 0), \\left(\\frac{8}{3}, -\\frac{4}{3}\\right), (8, 4)$。<br>• 其余整数均不满足（例如 $n = 0$ 有 4 个，$n \\ge 2$ 只有 2 个）。
+                <div class="mt-4 bg-white rounded-lg border border-indigo-100 p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="font-semibold text-slate-700">
+                            动态演示：<span id="s5-eq" class="text-indigo-600 font-mono">y = |x - 2| + 1</span>
+                        </div>
+                        <div id="s5-badge" class="px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700">
+                            交点数：3 个（符合！）
+                        </div>
+                    </div>
+                    <div class="flex justify-center">
+                        <svg id="s5-svg" viewBox="0 0 280 200" class="w-full max-w-xs h-auto bg-slate-50 rounded border border-slate-100"></svg>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="s5-play-btn" type="button" onclick="toggleStep5Anim()"
+                            class="px-2.5 py-1 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition-colors flex-shrink-0">
+                            ▶ 播放
+                        </button>
+                        <label class="text-xs text-slate-600 font-mono flex-shrink-0">n = <span id="s5-n-val" class="font-bold text-indigo-600">1</span></label>
+                        <input id="s5-slider" type="range" min="-5" max="5" step="1" value="1"
+                            oninput="updateStep5Diagram(Number(this.value))"
+                            class="flex-1 accent-indigo-600 cursor-pointer" />
+                    </div>
+                    <div id="s5-pts" class="text-[11px] text-slate-600 font-mono text-center min-h-[16px]"></div>
+                </div>`
+            }
+        ];
+
+        let currentStep = 0;
+
+        const renderQuestion = () => {
+            const container = document.getElementById('question-area');
+            const data = quizData[currentStep];
+
+            data.options.sort(() => Math.random() - 0.5);
+
+            let optionsHtml = '';
+            data.options.forEach((opt, index) => {
+                optionsHtml += `
+                    <button onclick="handleAnswer(${index}, ${opt.isCorrect})" 
+                            id="opt-${index}"
+                            class="option-btn w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-700 font-medium hover:bg-white focus:outline-none mb-3">
+                        ${String.fromCharCode(65 + index)}. ${opt.text}
+                    </button>
+                `;
+            });
+
+            const progress = ((currentStep + 1) / (quizData.length + 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            container.innerHTML = `
+                <div class="fade-in space-y-6">
+                    <div>
+                        <span class="text-xs md:text-sm font-bold text-indigo-600 tracking-wider uppercase">${data.step}</span>
+                        <h3 class="text-base md:text-xl font-bold text-slate-900 mt-2 leading-relaxed">${data.question}</h3>
+                    </div>
+                    <div class="space-y-3" id="options-container">
+                        ${optionsHtml}
+                    </div>
+                    <div id="explanation-box" class="rounded-xl bg-slate-50 border border-slate-100 p-5 mt-6 transition-all duration-300">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 mt-0.5">
+                                <svg class="h-5 w-5 text-slate-400 transition-colors duration-300" id="explanation-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3 text-sm text-slate-500 leading-relaxed transition-colors duration-300 flex-1 min-w-0" id="explanation-content">
+                                请选择一个选项以查看老师的破题思路解析。
+                            </div>
+                        </div>
+                    </div>
+                    <div id="next-btn-container" class="mt-8 text-right">
+                        <button onclick="nextStep()" id="next-btn" disabled class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-slate-300 cursor-not-allowed focus:outline-none transition-colors duration-300">
+                            ${currentStep === quizData.length - 1 ? '进入终极挑战' : '下一步：继续破题'} 
+                            <svg class="ml-2 -mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            triggerMathJax(container);
+        };
+
+        const handleAnswer = (selectedIndex, isCorrect) => {
+            const data = quizData[currentStep];
+
+            data.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.add('cursor-not-allowed');
+
+                if (data.options[idx].isCorrect) {
+                    btn.classList.add('correct-ans');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('wrong-ans');
+                } else {
+                    btn.classList.add('opacity-40');
+                }
+            });
+
+            const expBox = document.getElementById('explanation-box');
+            const expContent = document.getElementById('explanation-content');
+            const expIcon = document.getElementById('explanation-icon');
+            const nextBtn = document.getElementById('next-btn');
+
+            expContent.innerHTML = data.explanation;
+            expContent.classList.replace('text-slate-500', 'text-indigo-900');
+            expBox.classList.replace('bg-slate-50', 'bg-indigo-50');
+            expBox.classList.replace('border-slate-100', 'border-indigo-100');
+            expIcon.classList.replace('text-slate-400', 'text-indigo-500');
+
+            nextBtn.disabled = false;
+            nextBtn.classList.replace('bg-slate-300', 'bg-indigo-600');
+            nextBtn.classList.replace('cursor-not-allowed', 'cursor-pointer');
+            nextBtn.classList.add('hover:bg-indigo-700');
+
+            triggerMathJax(expBox);
+            if (currentStep === 4) {
+                setTimeout(() => updateStep5Diagram(1), 0);
+            }
+
+            const quizContainer = document.getElementById('quiz-container');
+            if (quizContainer) {
+                const rect = quizContainer.getBoundingClientRect();
+                if (Math.abs(rect.top) > 5) {
+                    quizContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        };
+
+        const nextStep = () => {
+            if (currentStep < quizData.length - 1) {
+                currentStep++;
+                renderQuestion();
+            } else {
+                showSortingChallenge();
+            }
+        };
+
+        /* --- Final Sorting Challenge Logic --- */
+        const strategySteps = [
+            { id: 1, text: "把新定义翻译为代数等式与直线族", detail: "将“轴美点”转化为 $PM^2 = PN^2$（垂直平分线），将“倍美点”转化为四条过原点的直线：$y = 2x, y = -2x, y = \\frac{1}{2}x, y = -\\frac{1}{2}x$。" },
+            { id: 2, text: "平方比较法检验具体点的归属", detail: "第(1)问中求得 $A(-2,0), B(0,2)$ 后，分别计算 $C, D, E$ 到 $A, B$ 的距离平方，快速锁定 $D(-2,2)$。" },
+            { id: 3, text: "设动点列方程求出垂直平分线", detail: "第(2)①问中设任意点 $P(x, y)$，由 $PG^2 = PH^2$ 展开消去二次项，严格推出 $y = -\\frac{1}{2}x + \\frac{3}{2}$。" },
+            { id: 4, text: "逐一联立求交并剔除平行情形", detail: "第(2)②问中将 $y = -\\frac{1}{2}x + \\frac{3}{2}$ 与 4 条倍美直线逐一联立，剔除平行的 $y = -\\frac{1}{2}x$，代入 $y = mx - 3$ 求出 $m = 7, -5, \\frac{5}{2}$。" },
+            { id: 5, text: "抓取平移临界点分类验证交点数", detail: "第(3)问中观察 V 形折线 $y = |x - 2| + n$ 随 $n$ 上下平移的临界位置（顶点落在线上或折线过原点），逐一验证得到 $n = 1$（及补充情形 $n = -2$）及对应坐标。" }
+        ];
+
+        let availableSteps = [];
+        let selectedSteps = [];
+
+        const showSortingChallenge = () => {
+            availableSteps = [...strategySteps].sort(() => Math.random() - 0.5);
+            selectedSteps = [];
+            renderSortingUI(true);
+        };
+
+        const renderSortingUI = (isInitial = false, errorMsg = "") => {
+            const container = document.getElementById('question-area');
+            document.getElementById('progress-bar').style.width = '100%';
+
+            let selectedHtml = selectedSteps.length === 0 ?
+                `<p class="text-slate-400 text-sm italic py-4 text-center">请从下方依次点击选择破题步骤...</p>` : '';
+
+            selectedSteps.forEach((step, idx) => {
+                selectedHtml += `
+                    <div onclick="unselectStep(${idx})" class="cursor-pointer bg-indigo-100 text-indigo-800 border border-indigo-200 px-4 py-3 rounded-lg shadow-sm font-medium flex items-center justify-between mb-2 hover:bg-indigo-200 transition-colors">
+                        <span>${idx + 1}. ${step.text}</span>
+                        <span class="text-indigo-500 text-sm bg-white w-6 h-6 flex items-center justify-center rounded-full hover:bg-indigo-50 transition-colors font-bold">&times;</span>
+                    </div>`;
+            });
+
+            let availableHtml = '';
+            availableSteps.forEach((step, idx) => {
+                availableHtml += `
+                    <button onclick="selectStep(${idx})" class="w-full bg-white border-2 border-slate-200 text-slate-700 px-4 py-3 rounded-lg shadow-sm font-medium hover:border-indigo-400 hover:text-indigo-600 transition-colors mb-2 text-left flex justify-between items-center group">
+                        <span>${step.text}</span>
+                        <span onclick="event.stopPropagation(); showDetail(${step.id})" class="w-6 h-6 flex items-center justify-center bg-slate-100 text-slate-400 hover:bg-indigo-100 hover:text-indigo-600 rounded-full font-bold transition-all text-sm" title="查看策略详情">?</span>
+                    </button>`;
+            });
+
+            if (isInitial) {
+                container.innerHTML = `
+                    <div class="fade-in space-y-6">
+                        <div class="text-center">
+                            <span class="text-xs md:text-sm font-bold text-indigo-600 tracking-wider uppercase">终极挑战：梳理思维闭环</span>
+                            <h3 class="text-base md:text-xl font-bold text-slate-900 mt-2">请按正确的逻辑顺序，依次点击排列解开本题的完整策略链：</h3>
+                        </div>
+                        
+                        <div class="bg-slate-50 p-4 rounded-xl border-2 border-dashed border-slate-300 min-h-[120px] transition-colors" id="selected-area-container">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-sm font-semibold text-slate-500">你的破题路径：</h4>
+                                <button id="reset-challenge-btn" onclick="resetChallenge()" disabled class="text-xs bg-slate-100 text-slate-400 border border-slate-200 font-semibold px-2.5 py-1 rounded-md transition-all cursor-not-allowed opacity-50">重置</button>
+                            </div>
+                            <div id="selected-area-content">${selectedHtml}</div>
+                        </div>
+
+                        <div id="error-message-container" class="empty:hidden"></div>
+
+                        <div class="pt-2">
+                            <h4 class="text-sm font-semibold text-slate-500 mb-3">待选策略模块（点击选取）：</h4>
+                            <div id="available-area-content">${availableHtml}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('selected-area-content').innerHTML = selectedHtml;
+                document.getElementById('available-area-content').innerHTML = availableHtml;
+
+                const errContainer = document.getElementById('error-message-container');
+                errContainer.innerHTML = errorMsg ? `<div class="text-red-500 text-sm font-medium text-center animate-pulse">${errorMsg}</div>` : '';
+
+                const selContainer = document.getElementById('selected-area-container');
+                selContainer.className = errorMsg
+                    ? "bg-slate-50 p-4 rounded-xl border-2 border-dashed border-red-400 bg-red-50 min-h-[120px] transition-colors"
+                    : "bg-slate-50 p-4 rounded-xl border-2 border-dashed border-slate-300 min-h-[120px] transition-colors";
+
+                const resetBtn = document.getElementById('reset-challenge-btn');
+                if (selectedSteps.length > 0) {
+                    resetBtn.disabled = false;
+                    resetBtn.className = "text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 font-semibold px-2.5 py-1 rounded-md transition-all cursor-pointer";
+                } else {
+                    resetBtn.disabled = true;
+                    resetBtn.className = "text-xs bg-slate-100 text-slate-400 border border-slate-200 font-semibold px-2.5 py-1 rounded-md transition-all cursor-not-allowed opacity-50";
+                }
+            }
+        };
+
+        const selectStep = (idx) => {
+            selectedSteps.push(availableSteps[idx]);
+            availableSteps.splice(idx, 1);
+            if (availableSteps.length === 0) {
+                checkSorting();
+            } else {
+                renderSortingUI(false);
+            }
+
+            const container = document.getElementById('quiz-container');
+            if (container) {
+                const rect = container.getBoundingClientRect();
+                if (Math.abs(rect.top) > 5) {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        };
+
+        const unselectStep = (idx) => {
+            availableSteps.push(selectedSteps[idx]);
+            selectedSteps.splice(idx, 1);
+            renderSortingUI(false);
+
+            const container = document.getElementById('quiz-container');
+            if (container) {
+                const rect = container.getBoundingClientRect();
+                if (Math.abs(rect.top) > 5) {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        };
+
+        const resetChallenge = () => {
+            availableSteps = [...strategySteps].sort(() => Math.random() - 0.5);
+            selectedSteps = [];
+            renderSortingUI(false);
+
+            const container = document.getElementById('quiz-container');
+            if (container) {
+                const rect = container.getBoundingClientRect();
+                if (Math.abs(rect.top) > 5) {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        };
+
+        const checkSorting = () => {
+            const isCorrect = selectedSteps.every((step, idx) => step.id === idx + 1);
+            if (isCorrect) {
+                showFinalSuccess();
+            } else {
+                renderSortingUI(false, "逻辑链条尚未贯通！请撤销错误的步骤重新排列。");
+            }
+        };
+
+        const showFinalSuccess = () => {
+            const container = document.getElementById('question-area');
+            container.innerHTML = `
+                <div class="text-center fade-in py-8">
+                    <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-emerald-100 mb-6">
+                        <svg class="h-10 w-10 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mb-4">破题策略闭环构建成功！</h2>
+                    <p class="text-base text-slate-600 mb-8 max-w-xl mx-auto leading-relaxed">
+                        极佳！你已经掌握了这道函数新定义压轴题背后的通用数学架构。以后再遇到“某类点”或“新定义函数”，只需按这套流程拆解：<br><br>
+                        <span class="text-indigo-700 bg-indigo-50 px-4 py-3 rounded-xl inline-block mt-2 border border-indigo-100 shadow-sm font-mono text-sm">
+                            翻译定义 $\\rightarrow$ 平方验点 $\\rightarrow$ 方程求轨 $\\rightarrow$ 联立去平行 $\\rightarrow$ 平移找临界
+                        </span>
+                    </p>
+                    <button onclick="location.reload()" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-indigo-700 bg-indigo-100 hover:bg-indigo-200 transition-colors">
+                        再巩固一遍
+                    </button>
+                </div>
+            `;
+            triggerMathJax(container);
+        };
+
+        /* --- UI Modal Helpers --- */
+        const showDetail = (id) => {
+            const step = strategySteps.find(s => s.id === id);
+            if (step) {
+                const modal = document.getElementById('detail-modal');
+                const wrapper = document.getElementById('modal-content-wrapper');
+                const mTitle = document.getElementById('modal-title');
+                const mBody = document.getElementById('modal-body');
+
+                mTitle.textContent = step.text;
+                mBody.innerHTML = step.detail;
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    wrapper.classList.remove('scale-95', 'opacity-0');
+                    wrapper.classList.add('scale-100', 'opacity-100');
+                }, 10);
+
+                triggerMathJax(mBody);
+            }
+        };
+
+        const closeModal = () => {
+            const modal = document.getElementById('detail-modal');
+            const wrapper = document.getElementById('modal-content-wrapper');
+
+            wrapper.classList.remove('scale-100', 'opacity-100');
+            wrapper.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        let s5Timer = null;
+
+        const fmtCoord = (v) => {
+            const r = Math.round(v * 100) / 100;
+            return Number.isInteger(r) ? String(r) : r.toFixed(1);
+        };
+
+        const updateStep5Diagram = (n) => {
+            const svg = document.getElementById('s5-svg');
+            if (!svg) return;
+
+            const ox = 115, oy = 110, sc = 13;
+            const tx = (x) => ox + x * sc;
+            const ty = (y) => oy - y * sc;
+
+            const nVal = document.getElementById('s5-n-val');
+            const eqEl = document.getElementById('s5-eq');
+            const badge = document.getElementById('s5-badge');
+            const ptsEl = document.getElementById('s5-pts');
+            const slider = document.getElementById('s5-slider');
+
+            if (slider) slider.value = n;
+            if (nVal) nVal.textContent = n;
+            if (eqEl) eqEl.textContent = n >= 0 ? `y = |x - 2| + ${n}` : `y = |x - 2| - ${Math.abs(n)}`;
+
+            // Compute intersections with y = kx for k in [2, -2, 0.5, -0.5]
+            const ks = [2, -2, 0.5, -0.5];
+            const pts = [];
+            ks.forEach((k) => {
+                const xl = (2 + n) / (k + 1);
+                if (xl <= 2 + 1e-9) {
+                    const yl = k * xl;
+                    if (!pts.some(p => Math.abs(p.x - xl) < 1e-6 && Math.abs(p.y - yl) < 1e-6)) {
+                        pts.push({ x: xl, y: yl });
+                    }
+                }
+                const xr = (n - 2) / (k - 1);
+                if (xr >= 2 - 1e-9) {
+                    const yr = k * xr;
+                    if (!pts.some(p => Math.abs(p.x - xr) < 1e-6 && Math.abs(p.y - yr) < 1e-6)) {
+                        pts.push({ x: xr, y: yr });
+                    }
+                }
+            });
+            pts.sort((a, b) => a.x - b.x);
+
+            const isThree = pts.length === 3;
+            if (badge) {
+                badge.textContent = isThree ? `交点数：3 个（符合！）` : `交点数：${pts.length} 个`;
+                badge.className = isThree
+                    ? 'px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700'
+                    : 'px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600';
+            }
+            if (ptsEl) {
+                ptsEl.textContent = pts.map(p => `(${fmtCoord(p.x)}, ${fmtCoord(p.y)})`).join(' , ');
+            }
+
+            let html = `
+                <line x1="10" y1="${oy}" x2="270" y2="${oy}" stroke="#94a3b8" stroke-width="1"/>
+                <line x1="${ox}" y1="10" x2="${ox}" y2="190" stroke="#94a3b8" stroke-width="1"/>
+                <text x="262" y="${oy + 11}" font-size="8.5" fill="#64748b">x</text>
+                <text x="${ox + 4}" y="16" font-size="8.5" fill="#64748b">y</text>
+            `;
+            // 4 lines
+            const lineSegs = [
+                [-4, -8, 4, 8],
+                [-4, 8, 4, -8],
+                [-8, -4, 11, 5.5],
+                [-8, 4, 11, -5.5]
+            ];
+            lineSegs.forEach(([x1, y1, x2, y2]) => {
+                html += `<line x1="${tx(x1)}" y1="${ty(y1)}" x2="${tx(x2)}" y2="${ty(y2)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+            });
+            // V-shape
+            const lx = -8, ly = Math.abs(lx - 2) + n;
+            const rx = 12, ry = Math.abs(rx - 2) + n;
+            html += `<polyline points="${tx(lx)},${ty(ly)} ${tx(2)},${ty(n)} ${tx(rx)},${ty(ry)}" fill="none" stroke="#4f46e5" stroke-width="2"/>`;
+            // Vertex
+            html += `<circle cx="${tx(2)}" cy="${ty(n)}" r="2.8" fill="#4f46e5"/>`;
+            // Intersection points
+            pts.forEach((p) => {
+                const px = tx(p.x), py = ty(p.y);
+                const inBounds = px >= 8 && px <= 272 && py >= 8 && py <= 192;
+                if (inBounds) {
+                    html += `<circle cx="${px}" cy="${py}" r="3.5" fill="${isThree ? '#059669' : '#e11d48'}"/>`;
+                    html += `<text x="${px + 5}" y="${py - 4}" font-size="7.5" fill="${isThree ? '#059669' : '#e11d48'}" font-weight="bold">(${fmtCoord(p.x)},${fmtCoord(p.y)})</text>`;
+                }
+            });
+            svg.innerHTML = html;
+        };
+
+        const toggleStep5Anim = () => {
+            const btn = document.getElementById('s5-play-btn');
+            const slider = document.getElementById('s5-slider');
+            if (!btn || !slider) return;
+
+            if (s5Timer) {
+                clearInterval(s5Timer);
+                s5Timer = null;
+                btn.textContent = '▶ 播放';
+                return;
+            }
+            btn.textContent = '⏸ 暂停';
+            s5Timer = setInterval(() => {
+                if (!document.getElementById('s5-svg')) {
+                    clearInterval(s5Timer);
+                    s5Timer = null;
+                    return;
+                }
+                let next = Number(slider.value) + 1;
+                if (next > 5) next = -5;
+                updateStep5Diagram(next);
+            }, 900);
+        };
+
+        const triggerMathJax = (element) => {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([element]).catch(err => console.error(err));
+            }
+        };
+
+        window.onload = () => {
+            setTimeout(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    window.MathJax.typesetPromise().then(() => {
+                        renderQuestion();
+                    }).catch(function (err) {
+                        console.error('MathJax error: ', err.message);
+                        renderQuestion();
+                    });
+                } else {
+                    renderQuestion();
+                }
+            }, 500);
+        };
+    </script>
+</body>
+
+</html>
